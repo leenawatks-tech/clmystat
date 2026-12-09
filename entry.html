@@ -75,6 +75,32 @@ select:focus{padding-right:39px}
 .btn.ghost:hover{background:var(--mist);color:var(--ink)}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px}
 
+/* date picker */
+.dp{position:relative}
+.dp-btn{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line2);border-radius:2px;background:#fff;text-align:left;font-size:17px}
+.dp-btn:hover{border-color:var(--ink)}
+.dp-btn[aria-expanded="true"],.dp-btn:focus-visible{outline:none;border:2px solid var(--orange);padding:9px 13px}
+.dp-btn .ph{color:var(--grey)}
+.dp-pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:340px;max-width:calc(100vw - 32px);background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 12px 32px rgba(20,20,20,.16);padding:14px}
+.dp-head{display:grid;grid-template-columns:40px 1fr 92px 40px;gap:8px;margin-bottom:12px}
+.dp-head select{min-height:40px;border-radius:10px;padding:6px 30px 6px 12px;font-weight:700;font-size:16px;background-position:right 10px center}
+.dp-head select:focus{padding:5px 29px 5px 11px}
+.dp-nav{height:40px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-size:22px;line-height:1;color:var(--ink)}
+.dp-nav:hover{border-color:var(--ink)}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dp-dow{margin-bottom:6px;font-size:13px;font-weight:700;color:var(--graphite)}
+.dp-dow .we{color:var(--bad)}
+.dp-day{height:40px;border:0;border-radius:8px;background:transparent;font-size:16px;font-variant-numeric:tabular-nums}
+.dp-day:hover{background:var(--orange-soft)}
+.dp-day.today{box-shadow:inset 0 0 0 1px var(--orange)}
+.dp-day.sel{background:var(--orange);color:var(--ink);font-weight:800}
+.dp-day.future{color:var(--line2)}
+.dp-foot{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.dp-pill{min-height:36px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;background:#fff;font-size:15px;font-weight:600}
+.dp-pill:hover{border-color:var(--ink)}
+.dp-btn.invalid{border-color:var(--bad)!important}
+
 /* ของกลาง */
 .item{border:1px solid var(--line);border-left:3px solid var(--ink);padding:18px;margin-bottom:14px}
 .item-h{display:flex;align-items:center;gap:8px;margin-bottom:14px}
@@ -190,8 +216,25 @@ dl.kv dd{margin:0}
           <select id="f-station"><option value="">— เลือก สภ. —</option></select>
         </div>
         <div class="span2">
-          <label for="f-date">วันที่เกิดเหตุ <span class="req">*</span></label>
-          <input type="date" id="f-date">
+          <label for="f-date-btn">วันที่เกิดเหตุ <span class="req">*</span></label>
+          <div class="dp" id="dp">
+            <input type="hidden" id="f-date">
+            <button type="button" class="dp-btn" id="f-date-btn" aria-haspopup="dialog" aria-expanded="false">
+              <span id="f-date-txt" class="ph">เลือกวันที่</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+            </button>
+            <div class="dp-pop hidden" id="dp-pop" role="dialog" aria-label="เลือกวันที่เกิดเหตุ">
+              <div class="dp-head">
+                <button type="button" class="dp-nav" id="dp-prev" aria-label="เดือนก่อน">‹</button>
+                <select id="dp-m" aria-label="เดือน"></select>
+                <select id="dp-y" aria-label="ปี พ.ศ."></select>
+                <button type="button" class="dp-nav" id="dp-next" aria-label="เดือนถัดไป">›</button>
+              </div>
+              <div class="dp-grid dp-dow"><span class="we">อา.</span><span>จ.</span><span>อ.</span><span>พ.</span><span>พฤ.</span><span>ศ.</span><span class="we">ส.</span></div>
+              <div class="dp-grid" id="dp-days"></div>
+              <div class="dp-foot"><button type="button" class="dp-pill" id="dp-today">วันนี้</button><button type="button" class="dp-pill" id="dp-close">ปิด</button></div>
+            </div>
+          </div>
         </div>
         <fieldset class="span4">
           <legend>สถานที่เกิดเหตุ</legend>
@@ -346,6 +389,62 @@ const loadImage = id => (imgCache[id] = imgCache[id] || api('bd_image', { id }).
 function lightbox(src) { const d = document.createElement('div'); d.className = 'lightbox'; d.innerHTML = '<img alt="">'; d.firstChild.src = src; d.onclick = () => d.remove(); document.body.appendChild(d); }
 const place = c => [c.village, c.subdistrict && 'ต.' + c.subdistrict, c.district && 'อ.' + c.district, c.province && 'จ.' + c.province].filter(Boolean).join(' ');
 
+/* ---------------- date picker (ปฏิทินไทย) ---------------- */
+const TH_MF = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const p2 = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const dp = { y: 0, m: 0 };
+function syncDate() {   // ค่าในช่องซ่อน (ISO) → ข้อความบนปุ่ม
+  const v = $('#f-date').value, m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v), t = $('#f-date-txt');
+  t.textContent = m ? `${+m[3]} ${TH_MF[+m[2] - 1]} ${+m[1] + 543}` : 'เลือกวันที่';
+  t.classList.toggle('ph', !m);
+}
+function dpRender() {
+  const today = isoOf(new Date()), sel = $('#f-date').value;
+  $('#dp-m').value = dp.m; $('#dp-y').value = dp.y;
+  const first = new Date(dp.y, dp.m, 1).getDay(), n = new Date(dp.y, dp.m + 1, 0).getDate();
+  let h = '<span></span>'.repeat(first);
+  for (let d = 1; d <= n; d++) {
+    const iso = `${dp.y}-${p2(dp.m + 1)}-${p2(d)}`, fut = iso > today;
+    h += `<button type="button" class="dp-day${iso === sel ? ' sel' : ''}${iso === today ? ' today' : ''}${fut ? ' future' : ''}" data-d="${iso}" ${fut ? 'disabled' : ''} aria-label="${d} ${TH_MF[dp.m]} ${dp.y + 543}">${d}</button>`;
+  }
+  $('#dp-days').innerHTML = h;
+  const now = new Date();
+  $('#dp-next').disabled = dp.y > now.getFullYear() || (dp.y === now.getFullYear() && dp.m >= now.getMonth());
+}
+function dpOpen() {
+  const v = $('#f-date').value, base = /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + 'T00:00') : new Date();
+  dp.y = base.getFullYear(); dp.m = base.getMonth();
+  const ny = new Date().getFullYear();
+  $('#dp-m').innerHTML = TH_MF.map((x, i) => `<option value="${i}">${x}</option>`).join('');
+  $('#dp-y').innerHTML = Array.from({ length: 16 }, (_, i) => ny - i).map(y => `<option value="${y}">${y + 543}</option>`).join('');
+  dpRender();
+  $('#dp-pop').classList.remove('hidden'); $('#f-date-btn').setAttribute('aria-expanded', 'true');
+  ($('#dp-days .sel') || $('#dp-days .today') || $('#dp-m')).focus();
+}
+function dpClose(focusBtn) { $('#dp-pop').classList.add('hidden'); $('#f-date-btn').setAttribute('aria-expanded', 'false'); if (focusBtn) $('#f-date-btn').focus(); }
+function dpPick(iso) { $('#f-date').value = iso; syncDate(); $('#f-date-btn').classList.remove('invalid'); setDirty(); dpClose(true); }
+function dpShift(k) { const d = new Date(dp.y, dp.m + k, 1); if (d > new Date()) return; dp.y = d.getFullYear(); dp.m = d.getMonth(); dpRender(); }
+$('#f-date-btn').onclick = () => ($('#dp-pop').classList.contains('hidden') ? dpOpen() : dpClose());
+$('#dp-prev').onclick = () => dpShift(-1);
+$('#dp-next').onclick = () => dpShift(1);
+$('#dp-m').onchange = e => { dp.m = +e.target.value; dpRender(); };
+$('#dp-y').onchange = e => { dp.y = +e.target.value; dpRender(); };
+$('#dp-days').onclick = e => { const b = e.target.closest('[data-d]'); if (b) dpPick(b.dataset.d); };
+$('#dp-today').onclick = () => dpPick(isoOf(new Date()));
+$('#dp-close').onclick = () => dpClose(true);
+document.addEventListener('mousedown', e => { if (!$('#dp-pop').classList.contains('hidden') && !e.target.closest('#dp')) dpClose(); });
+$('#dp').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { dpClose(true); return; }
+  const b = e.target.closest('.dp-day'); if (!b) return;
+  const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!mv) return;
+  e.preventDefault();
+  const d = new Date(b.dataset.d + 'T00:00'); d.setDate(d.getDate() + mv);
+  if (d > new Date()) return;
+  if (d.getMonth() !== dp.m || d.getFullYear() !== dp.y) { dp.y = d.getFullYear(); dp.m = d.getMonth(); dpRender(); }
+  const t = $(`#dp-days [data-d="${isoOf(d)}"]`); if (t) t.focus();
+});
+
 /* ---------------- form ---------------- */
 const CASE_FIELDS = ['station', 'date', 'village', 'subdistrict', 'district', 'province', 'note'];
 let editId = null, dirty = false, saving = false, items = [];
@@ -428,6 +527,7 @@ function resetForm() {
   editId = null;
   CASE_FIELDS.forEach(f => $('#f-' + f).value = '');
   fillStations('');
+  syncDate(); $('#f-date-btn').classList.remove('invalid');
   $('#f-province').value = 'เลย';
   items = [blankItem()];
   $('#formTitle').textContent = 'บันทึกคดีใหม่';
@@ -442,7 +542,7 @@ function validate() {
   let first = null;
   const bad = el => { el.classList.add('invalid'); first = first || el; };
   if (!$('#f-station').value.trim()) bad($('#f-station'));
-  if (!$('#f-date').value) bad($('#f-date'));
+  if (!$('#f-date').value) bad($('#f-date-btn'));
   document.querySelectorAll('#items .item').forEach((el, i) => {
     if (!items[i].desc.trim()) bad(el.querySelector('[data-f=desc]'));
     const q = items[i].qty; if (q !== '' && (isNaN(+q) || +q < 0)) bad(el.querySelector('[data-f=qty]'));
@@ -538,6 +638,7 @@ function startEdit(data) {
   fillStations(String(c.station || '').trim());
   const okDate = /^\d{4}-\d{2}-\d{2}$/.test(c.date);
   if (!okDate) $('#f-date').value = '';
+  syncDate(); $('#f-date-btn').classList.remove('invalid');
   items = data.items.map(it => ({ desc: String(it.desc ?? ''), qty: it.qty === '' || it.qty == null ? '' : String(it.qty), unit: String(it.unit ?? ''), note: String(it.note ?? ''),
     img: Object.fromEntries(KINDS.map(([k]) => [k, it[k] ? { id: it[k], preview: null } : null])) }));
   if (!items.length) items = [blankItem()];
@@ -547,7 +648,7 @@ function startEdit(data) {
   renderItems(); setDirty(false); setMsg('แก้ไขแล้วกด "บันทึกการแก้ไข"');
   if ($('#dlg').open) $('#dlg').close();
   show('form'); window.scrollTo(0, 0);
-  if (!okDate) { $('#f-date').classList.add('invalid'); setMsg('วันที่เกิดเหตุเดิมอ่านไม่ได้ ("' + c.date + '") กรุณาเลือกใหม่', true); }
+  if (!okDate) { $('#f-date-btn').classList.add('invalid'); setMsg('วันที่เกิดเหตุเดิมอ่านไม่ได้ ("' + c.date + '") กรุณาเลือกใหม่', true); }
 }
 
 /* ---------------- nav ---------------- */
