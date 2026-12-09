@@ -148,6 +148,22 @@ select:focus{padding-right:39px}
 .opt:hover{border-color:var(--ink)}
 .opt input{width:20px;height:20px;accent-color:var(--orange);margin:0;flex:none}
 .opt:has(input:checked){border-color:var(--orange);background:var(--orange-soft);font-weight:700;box-shadow:inset 0 0 0 1px var(--orange)}
+/* หัวข้อ (แท็บ) */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin-bottom:16px;background:#fff}
+.steps button{display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 16px;border:0;border-right:1px solid var(--line);background:#fff;text-align:left;font-size:16px;font-weight:700;color:var(--ink)}
+.steps button:last-child{border-right:0}
+.steps button:hover{background:var(--mist)}
+.steps .n{flex:none;width:32px;height:32px;display:grid;place-items:center;background:var(--mist);font-weight:800;font-variant-numeric:tabular-nums}
+.steps .t{display:block;line-height:1.25}
+.steps .s{display:block;font-size:13px;font-weight:500;color:var(--graphite);margin-top:2px}
+.steps button[aria-current="step"]{background:#FFF6F2;box-shadow:inset 0 -4px 0 var(--orange)}
+.steps button[aria-current="step"] .n{background:var(--orange)}
+.steps button.err .n{background:var(--bad);color:#fff}
+.steps button.err .s{color:var(--bad);font-weight:700}
+@media (max-width:720px){.steps{grid-template-columns:1fr 1fr}.steps button:nth-child(2){border-right:0}.steps button:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media (max-width:460px){.steps button{gap:8px;padding:8px 10px;font-size:14px;min-height:60px}.steps .n{width:26px;height:26px}.steps .s{font-size:12px}}
+.h-no{display:inline-grid;place-items:center;width:30px;height:30px;background:var(--ink);color:#fff;font-size:16px;margin-right:10px;vertical-align:2px}
+.sec-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
 .mode-date{max-width:420px;margin-top:16px}
 #outer .pk:first-of-type{margin-top:14px}
 #layers>.btn{margin-top:12px}
@@ -253,11 +269,18 @@ dl.kv dd{margin:0}
     <header class="top">
       <p class="eb">ข้อมูลยาเสพติดรายใหญ่</p>
       <h1 id="formTitle">บันทึกคดีใหม่</h1>
-      <p>กรอกข้อมูลคดี แล้วเพิ่มของกลางได้ 1 ถึง 20 รายการ ช่องที่มี <span class="req">*</span> ต้องกรอก</p>
+      <p>กรอกทีละหัวข้อ แตะหัวข้อด้านล่างเพื่อสลับไปมาได้ ช่องที่มี <span class="req">*</span> ต้องกรอก</p>
     </header>
 
-    <div class="card">
-      <div class="hd"><h2>ข้อมูลคดี</h2><span class="count" id="caseIdTag"></span></div>
+    <nav class="steps" id="steps" aria-label="หัวข้อการบันทึก">
+      <button type="button" data-go="case" aria-current="step"><span class="n">1</span><span><span class="t">ข้อมูลคดี</span><span class="s" id="st-case"></span></span></button>
+      <button type="button" data-go="outer"><span class="n">2</span><span><span class="t">ลักษณะหีบห่อภายนอก</span><span class="s" id="st-outer"></span></span></button>
+      <button type="button" data-go="layers"><span class="n">3</span><span><span class="t">แพ็กเกจของกลาง</span><span class="s" id="st-layers"></span></span></button>
+      <button type="button" data-go="items"><span class="n">4</span><span><span class="t">รายการของกลาง</span><span class="s" id="st-items"></span></span></button>
+    </nav>
+
+    <div class="card sec-card" data-sec="case">
+      <div class="hd"><h2><span class="h-no">1</span>ข้อมูลคดี</h2><span class="count" id="caseIdTag"></span></div>
       <div class="grid">
         <div class="span2">
           <label for="f-station">สถานีตำรวจ <span class="req">*</span></label>
@@ -313,25 +336,29 @@ dl.kv dd{margin:0}
         </fieldset>
         <div class="span4"><label for="f-note">หมายเหตุ</label><input type="text" id="f-note"></div>
       </div>
+      <div class="sec-nav"><span></span><button class="btn dark" type="button" data-go="outer">ถัดไป: ลักษณะหีบห่อภายนอก →</button></div>
     </div>
 
-    <div class="card">
-      <div class="hd"><h2>ลักษณะหีบห่อภายนอก</h2><span class="count">เลือกได้หลายอย่าง · ใส่รูปได้อย่างละ 4 รูป</span></div>
+    <div class="card sec-card hidden" data-sec="outer">
+      <div class="hd"><h2><span class="h-no">2</span>ลักษณะหีบห่อภายนอก</h2><span class="count">เลือกได้หลายอย่าง · ใส่รูปได้อย่างละ 4 รูป</span></div>
       <div id="outer"></div>
+      <div class="sec-nav"><button class="btn ghost" type="button" data-go="case">← ข้อมูลคดี</button><button class="btn dark" type="button" data-go="layers">ถัดไป: แพ็กเกจของกลาง →</button></div>
     </div>
 
-    <div class="card">
-      <div class="hd"><h2>แพ็กเกจของกลาง</h2><span class="count"><b id="layerCount" class="num">0</b> / 20 ชั้น · ใส่รูปได้ชั้นละ 4 รูป</span></div>
+    <div class="card sec-card hidden" data-sec="layers">
+      <div class="hd"><h2><span class="h-no">3</span>แพ็กเกจของกลาง</h2><span class="count"><b id="layerCount" class="num">0</b> / 20 ชั้น · ใส่รูปได้ชั้นละ 4 รูป</span></div>
       <div id="layers"></div>
+      <div class="sec-nav"><button class="btn ghost" type="button" data-go="outer">← ลักษณะหีบห่อภายนอก</button><button class="btn dark" type="button" data-go="items">ถัดไป: รายการของกลาง →</button></div>
     </div>
 
-    <div class="card">
-      <div class="hd"><h2>รายการของกลาง</h2><span class="count"><b id="itemCount" class="num">1</b> / 20 รายการ</span></div>
+    <div class="card sec-card hidden" data-sec="items">
+      <div class="hd"><h2><span class="h-no">4</span>รายการของกลาง</h2><span class="count"><b id="itemCount" class="num">1</b> / 20 รายการ</span></div>
       <div id="items"></div>
       <div class="add-row">
         <button class="btn dark" id="addItem" type="button">+ เพิ่มรายการของกลาง</button>
         <span class="hint" id="addHint"></span>
       </div>
+      <div class="sec-nav"><button class="btn ghost" type="button" data-go="layers">← แพ็กเกจของกลาง</button><span class="hint">กรอกครบแล้วกด "บันทึกคดี" ที่แถบด้านล่าง</span></div>
     </div>
   </section>
 
@@ -631,6 +658,7 @@ function renderPack() {
   $('#layers').innerHTML = layersHtml(pack);
   $('#layerCount').textContent = pack.layers.length;
   lazyLoad(pack, renderPack);
+  stepSum();
 }
 function testsHtml(it) {
   const t = it.tests;
@@ -670,7 +698,29 @@ function subRow(s, j) {
 function subSum(it) { return it.subs.reduce((t, s) => t + (s.pct === '' || isNaN(+s.pct) ? 0 : +s.pct), 0); }
 function subSumTxt(it) { const t = subSum(it); return t ? `รวม ${Math.round(t * 100) / 100}%${t > 100 ? ' · เกิน 100%' : ''}` : ''; }
 function setMsg(t, err) { const m = $('#saveMsg'); m.textContent = t; m.classList.toggle('err', !!err); }
-function setDirty(v = true) { dirty = v; if (v) setMsg('ยังไม่ได้บันทึก'); }
+function setDirty(v = true) { dirty = v; if (v) setMsg('ยังไม่ได้บันทึก'); stepSum(); }
+/* หัวข้อ: แสดงทีละหัวข้อ (ข้อมูลคดี · หีบห่อภายนอก · แพ็กเกจ · รายการของกลาง) */
+let curSec = 'case';
+function goSec(s, scroll = true) {
+  curSec = s;
+  document.querySelectorAll('.sec-card').forEach(c => c.classList.toggle('hidden', c.dataset.sec !== s));
+  document.querySelectorAll('#steps button').forEach(b => { if (b.dataset.go === s) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  if (!$('#dp-pop').classList.contains('hidden')) dpClose();
+  if (scroll) window.scrollTo({ top: Math.max(0, $('#steps').getBoundingClientRect().top + window.scrollY - 80), behavior: 'smooth' });
+}
+function stepSum() {
+  const st = $('#f-station').value;
+  $('#st-case').textContent = [st, getMode()].filter(Boolean).join(' · ') || 'ยังไม่ได้กรอก';
+  $('#st-outer').textContent = pack.cont.length ? pack.cont.map(x => x.type === 'อื่นๆ' ? (x.other.trim() || 'อื่นๆ') : x.type).join(', ') : 'ยังไม่ได้เลือก';
+  $('#st-layers').textContent = pack.layers.length ? pack.layers.length + ' ชั้น' : 'ยังไม่มีชั้น';
+  $('#st-items').textContent = items.length + ' รายการ';
+  document.querySelectorAll('#steps button').forEach(b => {
+    const bad = !!document.querySelector(`.sec-card[data-sec="${b.dataset.go}"] .invalid`);
+    b.classList.toggle('err', bad);
+    if (bad) b.querySelector('.s').textContent = 'มีช่องที่ต้องแก้';
+  });
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) goSec(g.dataset.go); });
 
 function renderItems() {
   $('#items').innerHTML = items.map((it, i) => `
@@ -700,6 +750,7 @@ function renderItems() {
   $('#addHint').textContent = items.length >= MAX ? 'ครบ 20 รายการแล้ว' : HINT;
   modeHint();
   items.forEach(it => lazyLoad(it, renderItems));
+  stepSum();
 }
 function onInput(e) {
   const sf = e.target.dataset.sf;
@@ -796,7 +847,7 @@ function resetForm() {
   $('#formTitle').textContent = 'บันทึกคดีใหม่';
   $('#caseIdTag').textContent = 'รหัสคดีจะออกให้เมื่อบันทึก';
   $('#saveBtn').textContent = 'บันทึกคดี';
-  renderItems(); setDirty(false); setMsg('ยังไม่ได้บันทึก');
+  renderItems(); setDirty(false); setMsg('ยังไม่ได้บันทึก'); goSec('case', false);
   if (location.hash.startsWith('#edit=')) history.replaceState(null, '', location.pathname);
 }
 $('#resetBtn').onclick = () => { if (!dirty || confirm('ล้างข้อมูลในฟอร์มทั้งหมด?')) resetForm(); };
@@ -832,7 +883,11 @@ function validate() {
     });
     if (subSum(items[i]) > 100) el.querySelectorAll('[data-sf=pct]').forEach(bad);
   });
-  if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.focus({ preventScroll: true }); }
+  stepSum();
+  if (first) {   // ไปที่หัวข้อที่มีช่องผิดก่อน แล้วเลื่อนไปที่ช่องนั้น
+    const sec = first.closest('.sec-card'); if (sec && sec.dataset.sec !== curSec) goSec(sec.dataset.sec, false);
+    first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.focus({ preventScroll: true });
+  }
   return !first;
 }
 
@@ -964,7 +1019,7 @@ function startEdit(data) {
   $('#formTitle').innerHTML = 'แก้ไขคดี ' + esc(c.id) + '<span class="mode-tag">โหมดแก้ไข</span>';
   $('#caseIdTag').textContent = 'รหัสคดี ' + c.id;
   $('#saveBtn').textContent = 'บันทึกการแก้ไข';
-  renderItems(); setDirty(false); setMsg('แก้ไขแล้วกด "บันทึกการแก้ไข"');
+  renderItems(); setDirty(false); setMsg('แก้ไขแล้วกด "บันทึกการแก้ไข"'); goSec('case', false);
   if ($('#dlg').open) $('#dlg').close();
   show('form'); window.scrollTo(0, 0);
   if (!okDate) { $('#f-date-btn').classList.add('invalid'); setMsg('วันที่เกิดเหตุเดิมอ่านไม่ได้ ("' + c.date + '") กรุณาเลือกใหม่', true); }
