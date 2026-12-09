@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CL My Stat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Crect width='52' height='52' fill='%23141414'/%3E%3Crect x='11' y='28' width='7' height='14' fill='%23fff'/%3E%3Crect x='22' y='20' width='7' height='22' fill='%23fff'/%3E%3Crect x='33' y='12' width='7' height='30' fill='%23fff'/%3E%3Cpolygon points='40,4 48,4 30,48 22,48' fill='%23FA582D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#141414; --white:#FFFFFF; --mist:#F4F4F4; --line:#E2E2E2; --graphite:#5C5C5C; --muted:#4A4A4A;
+  --orange:#FA582D; --orange-ink:#C2410C; --orange-soft:#FFEDE5; --navy:#1F3B5C; --sky:#8FBCE6; --grey:#A3A3A3;
+  --good:#15803D; --bad:#B91C1C; --nav-w:248px;
+  --font:Inter,'IBM Plex Sans Thai',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--white);color:var(--ink);font-family:var(--font);font-size:16px;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.th{font-family:'IBM Plex Sans Thai',Inter,sans-serif}
+.eb{margin:0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--graphite)}
+.hidden{display:none!important}
+
+/* ---------- shell ---------- */
+.app{display:flex;min-height:100vh}
+nav.side{width:var(--nav-w);flex:none;background:var(--ink);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 24px;font-size:18px;font-weight:800;letter-spacing:-.03em}
+.navlbl{margin:16px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.14em;color:#A3A3A3}
+.navbtn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 12px;border:0;background:transparent;color:#D4D4D4;font-size:15px;text-align:left}
+.navbtn:hover{color:#fff;background:#1F1F1F}
+.navbtn.on{background:#2A2A2A;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--orange)}
+.side .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:12px 8px 0;border-top:1px solid #2A2A2A;font-size:13px;color:#A3A3A3}
+.side .foot button{min-height:40px;border:1px solid #3A3A3A;background:transparent;color:#fff;font-size:14px}
+.side .foot button:hover{border-color:var(--orange)}
+main{flex:1;min-width:0;padding:32px 40px 56px;max-width:1280px}
+header.top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;margin-bottom:24px}
+header.top h1{margin:6px 0 0;font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.ctrls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.demo{background:var(--orange-soft);color:#7C2D12;padding:10px 16px;font-size:14px;margin-bottom:20px;border-left:4px solid var(--orange)}
+.err{background:#FEE2E2;color:#7F1D1D;padding:10px 16px;font-size:14px;margin-bottom:20px;border-left:4px solid var(--bad)}
+
+/* ---------- controls ---------- */
+.seg{display:inline-flex;padding:4px;gap:4px;background:var(--mist)}
+.seg button{min-height:36px;padding:0 14px;border:0;background:transparent;color:var(--graphite);font-size:14px;font-weight:600}
+.seg button.on{background:var(--orange);color:var(--ink)}
+select.sel,input.inp{min-height:44px;padding:0 12px;border:1px solid #BDBDBD;background:#fff;font-size:15px;border-radius:2px}
+select.sel:focus,input.inp:focus{outline:none;border:2px solid var(--orange)}
+.btn{min-height:44px;padding:0 20px;border:0;border-radius:2px;font-weight:700;font-size:15px}
+.btn.primary{background:var(--orange);color:var(--ink)}
+.btn.dark{background:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.chip{min-height:32px;padding:0 12px;border:1px solid #BDBDBD;background:#fff;font-size:13px;color:#333;border-radius:2px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.badge{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-merge{background:var(--orange-soft);color:#9A3412}
+.b-dup{background:#E8EEF5;color:var(--navy)}
+.b-one{color:var(--graphite);border:1px solid var(--line)}
+.live{background:var(--ink);color:#fff}
+.live i{width:7px;height:7px;background:var(--orange);display:inline-block}
+
+/* ---------- cards ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border:1px solid var(--line);margin-bottom:24px}
+.kpi{padding:20px 22px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi .l{font-size:14px;color:var(--graphite)}
+.kpi .v{margin-top:8px;font-size:34px;font-weight:700;letter-spacing:-.035em;line-height:1.15}
+.kpi .v.txt{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.kpi .d{margin-top:4px;font-size:13px;color:var(--graphite)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}
+.card{border:1px solid var(--line);padding:24px;background:#fff;min-width:0}
+.card h2{margin:0 0 16px;font-size:18px;font-weight:600}
+.card .hd{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:16px}
+.card .hd h2{margin:0}
+.wide{margin-bottom:16px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--graphite)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:3px;display:inline-block}
+.empty{padding:28px 0;text-align:center;color:var(--graphite);font-size:15px}
+.rule{background:#FFF4EF;box-shadow:inset 0 3px 0 var(--orange);padding:20px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:24px}
+.rule p{margin:6px 0 0;font-size:16px;line-height:1.5}
+.rule .need{background:var(--ink);color:#fff;font-weight:600}
+.rule .opt{border:1px solid #BDBDBD;background:#fff}
+.rule .fld{min-height:32px;display:inline-flex;align-items:center;padding:0 12px;font-size:14px}
+
+/* ---------- charts ---------- */
+.line-wrap{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px}
+.yax{height:260px;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;color:var(--graphite);text-align:right}
+.xax{display:flex;justify-content:space-between;font-size:12px;color:var(--graphite);margin-top:6px}
+.line-svg{display:block;width:100%;height:260px;overflow:visible}
+.hbars{display:flex;flex-direction:column;gap:12px}
+.hbar{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) 48px;gap:12px;align-items:center;font-size:14px}
+.hbar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .tr{height:12px;background:var(--mist)}
+.hbar .fi{height:12px;background:var(--orange)}
+.hbar .n{text-align:right}
+.cols{height:170px;display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid var(--line)}
+.cols div{flex:1;background:var(--navy);min-height:1px}
+.cols div:hover{background:var(--orange)}
+.donut-row{display:flex;flex-wrap:wrap;gap:24px;align-items:center}
+.dleg{display:flex;flex-direction:column;gap:10px;font-size:14px;min-width:160px}
+.dleg div{display:flex;align-items:center;gap:8px}
+.dleg i{width:10px;height:10px;display:inline-block}
+.dleg b{margin-left:auto;padding-left:16px;font-weight:600}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;padding:8px 12px;font-size:13px;line-height:1.5;z-index:20;white-space:nowrap}
+
+/* ---------- tables ---------- */
+.tbox{overflow-x:auto}
+table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;min-width:760px}
+table.t th,table.t td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t thead th{background:var(--mist);font-weight:700;white-space:nowrap}
+table.t tbody tr:last-child th,table.t tbody tr:last-child td{border-bottom:0}
+table.t tbody th{font-weight:500}
+table.t .r{text-align:right}
+.diff{display:block;margin-top:4px;font-size:12px;color:var(--navy)}
+table.hm{width:100%;border-collapse:separate;border-spacing:3px;font-size:14px;min-width:640px}
+table.hm th{padding:8px;font-weight:600;color:var(--graphite);font-size:13px}
+table.hm tbody th{text-align:left;color:var(--ink);white-space:nowrap}
+table.hm td{text-align:center;height:42px;font-variant-numeric:tabular-nums}
+table.hm td.tot{font-weight:700}
+.tbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line)}
+.tbar h2{margin:0;font-size:18px;font-weight:600}
+.flush{padding:0}
+
+/* ---------- login ---------- */
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.login .art{background:var(--ink);color:#fff;position:relative;overflow:hidden;padding:56px;display:flex;flex-direction:column;justify-content:flex-end}
+.login .art svg{position:absolute;inset:0;width:100%;height:100%}
+.login .art h1{position:relative;margin:0;font-size:72px;font-weight:800;letter-spacing:-.045em;line-height:.95}
+.login .art p{position:relative;margin:20px 0 0;font-size:20px;color:#E5E5E5;max-width:460px;line-height:1.5}
+.login form{padding:56px;display:flex;flex-direction:column;justify-content:center;gap:16px;max-width:480px}
+.login label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.login .msg{min-height:22px;color:var(--bad);font-size:14px}
+
+@media (max-width: 900px){
+  .app{flex-direction:column}
+  nav.side{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;padding:12px}
+  .brand{padding:0 8px;width:100%}
+  .navlbl{display:none}
+  .navbtn{width:auto;flex:1 1 auto}
+  .side .foot{margin:0;width:100%;flex-direction:row;align-items:center;border-top:0}
+  main{padding:20px 16px 40px}
+  header.top h1{font-size:30px}
+  .login{grid-template-columns:1fr}
+  .login .art{min-height:260px;padding:32px}
+  .login .art h1{font-size:48px}
+  .login form{padding:32px 20px}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 52 52"><rect x="1.5" y="1.5" width="49" height="49" fill="none" stroke="currentColor" stroke-width="3"/><rect x="11" y="28" width="7" height="14" fill="currentColor"/><rect x="22" y="20" width="7" height="22" fill="currentColor"/><rect x="33" y="12" width="7" height="30" fill="currentColor"/><polygon points="40,4 48,4 30,48 22,48" fill="#FA582D"/></symbol>
+</svg>
+
+<!-- ================= LOGIN ================= -->
+<section id="login" class="login hidden">
+  <div class="art">
+    <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <polygon points="300,0 600,0 600,600 60,600" fill="#1F1F1F"/>
+      <polygon points="420,0 500,0 260,600 180,600" fill="#FA582D"/>
+      <polygon points="540,0 580,0 340,600 300,600" fill="#FA582D" opacity=".55"/>
+    </svg>
+    <h1>CL My Stat</h1>
+    <p class="th">สถิติการใช้งานเว็บ และข้อมูลคดีจาก วยส. กับระบบบันทึกตรวจพิสูจน์ รวมไว้ในที่เดียว</p>
+  </div>
+  <form id="loginForm" autocomplete="off">
+    <svg width="52" height="52" style="color:var(--ink)" aria-hidden="true"><use href="#logo"/></svg>
+    <h2 style="margin:0;font-size:32px;font-weight:800;letter-spacing:-.03em">เข้าสู่ระบบ</h2>
+    <p class="th" style="margin:0;color:var(--muted);line-height:1.6">ใส่รหัสผ่านทีมเพื่อดูสถิติ ข้อมูลจะไม่ถูกส่งออกจากระบบถ้ารหัสไม่ถูกต้อง</p>
+    <label>รหัสผ่านทีม
+      <input id="pass" class="inp" type="password" required minlength="6" autocomplete="current-password">
+    </label>
+    <label style="flex-direction:row;align-items:center;gap:10px;font-weight:400;font-size:14px"><input id="remember" type="checkbox" style="width:20px;height:20px"> จำไว้ในเบราว์เซอร์นี้จนกว่าจะปิดแท็บ</label>
+    <button class="btn primary" type="submit" id="loginBtn">เข้าสู่ระบบ →</button>
+    <div class="msg" id="loginMsg" role="alert"></div>
+  </form>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" class="app hidden">
+  <nav class="side" aria-label="เมนูหลัก">
+    <div class="brand"><svg width="32" height="32" style="color:#fff" aria-hidden="true"><use href="#logo"/></svg>CL My Stat</div>
+    <button class="navbtn" data-view="web">ภาพรวมการใช้งานเว็บ <span class="badge live" id="navLive"><i></i><span>0</span></span></button>
+    <p class="navlbl">แหล่งข้อมูล</p>
+    <button class="navbtn" data-view="vys">วยส. · คดีและของกลาง</button>
+    <button class="navbtn" data-view="inv">Investigation stat</button>
+    <div class="foot">
+      <span id="syncAt">—</span>
+      <button id="refresh" type="button">ดึงข้อมูลใหม่</button>
+      <button id="logout" type="button">ออกจากระบบ</button>
+    </div>
+  </nav>
+
+  <main>
+    <div id="demoNote" class="demo th hidden">โหมดตัวอย่าง — ยังไม่ได้ตั้งค่าลิงก์ API (CLMS_API) ตัวเลขทั้งหมดเป็นข้อมูลสมมติ</div>
+    <div id="errNote" class="err th hidden"></div>
+
+    <!-- ===== WEB ===== -->
+    <section id="v-web" class="view">
+      <header class="top">
+        <div><p class="eb">การใช้งานเว็บไซต์ในทีม</p><h1>ภาพรวมการใช้งานเว็บ</h1></div>
+        <div class="ctrls">
+          <select class="sel" id="webSite" aria-label="เลือกเว็บ"></select>
+          <div class="seg" role="tablist" aria-label="ช่วงเวลา" id="webRange">
+            <button data-r="1">วันนี้</button><button data-r="7" class="on">7 วัน</button><button data-r="30">30 วัน</button><button data-r="90">90 วัน</button>
+          </div>
+        </div>
+      </header>
+      <div class="kpis" id="webKpis"></div>
+      <div class="card wide">
+        <div class="hd"><h2 id="webLineTitle">ผู้เข้าชมและการเปิดหน้า</h2>
+          <div class="legend"><span><i style="background:var(--orange)"></i>ผู้เข้าชม</span><span><i style="background:var(--navy)"></i>การเปิดหน้า</span><span><i style="border-top:2px dashed var(--grey);height:0"></i>ช่วงก่อนหน้า</span></div></div>
+        <div id="webLine"></div>
+      </div>
+      <div class="grid3">
+        <div class="card"><h2>ช่วงเวลาที่มีคนใช้มากที่สุด</h2><div id="webHours"></div></div>
+        <div class="card"><h2>อุปกรณ์</h2><div id="webDev"></div></div>
+        <div class="card"><h2>แยกตามเว็บ</h2><div id="webSites"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>หน้าที่เปิดมากที่สุด</h2><div id="webPages"></div></div>
+        <div class="card"><h2>มาจากไหน</h2><div id="webRefs"></div></div>
+      </div>
+      <div class="card flush">
+        <div class="tbar"><h2>การเข้าใช้งานล่าสุด</h2><span class="badge live"><i></i>LIVE LOG</span></div>
+        <div class="tbox"><table class="t" id="webLog"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== VYS ===== -->
+    <section id="v-vys" class="view hidden">
+      <header class="top">
+        <div><p class="eb">Source · เว็บ วยส.</p><h1>วยส. · คดีและของกลาง</h1></div>
+        <div class="ctrls">
+          <select class="sel" id="vysMonth" aria-label="เลือกเดือน"></select>
+          <div class="seg" role="tablist" aria-label="รูปแบบการแสดง" id="vysMode">
+            <button data-m="merged" class="on">รวมคดีซ้ำ</button><button data-m="all">แสดงทุกฉบับ</button>
+          </div>
+        </div>
+      </header>
+      <div class="kpis" id="vysKpis"></div>
+      <div class="rule">
+        <div style="flex:1 1 280px"><p class="eb" style="color:var(--orange-ink)">กฎการรวมคดี</p>
+          <p class="th">สภ. + เลขที่คดี ต้องตรงกันเสมอ และอีก 3 ช่องต่างกันได้ไม่เกิน 1 ช่อง → นับเป็นคดีเดียวกัน</p></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <span class="fld need">สภ. · ต้องตรง</span><span class="fld need">เลขที่คดี · ต้องตรง</span>
+          <span class="fld opt">วันที่เกิดเหตุ</span><span class="fld opt">จำนวนของกลาง</span><span class="fld opt">ที่เกิดเหตุ</span>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>คดีแยกตาม สภ.</h2><div id="vysSt"></div></div>
+        <div class="card"><h2>ของกลางแยกตาม สภ.</h2><div id="vysEv"></div></div>
+      </div>
+      <div class="card wide"><h2>จำนวนคดีรายเดือน (ตามวันที่เกิดเหตุ)</h2><div id="vysMonthly"></div></div>
+      <div class="card flush">
+        <div class="tbar"><h2 id="vysTblTitle">รายการคดี</h2>
+          <input class="inp" id="vysSearch" type="search" placeholder="ค้นหา สภ. / เลขคดี / ที่เกิดเหตุ" aria-label="ค้นหารายการคดี" style="min-width:260px"></div>
+        <div class="tbox"><table class="t" id="vysTbl"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== INV ===== -->
+    <section id="v-inv" class="view hidden">
+      <header class="top">
+        <div><p class="eb">Source · ระบบบันทึกตรวจพิสูจน์</p><h1>Investigation stat</h1></div>
+        <div class="ctrls">
+          <select class="sel" id="invMode" aria-label="ลักษณะงาน"></select>
+          <select class="sel" id="invMonth" aria-label="เลือกเดือน"></select>
+        </div>
+      </header>
+      <div class="kpis" id="invKpis"></div>
+      <div class="grid2">
+        <div class="card"><h2>คดีแยกตามประเภท</h2><div class="chips" id="invChips" role="tablist" aria-label="เลือก สภ."></div><div id="invTypes"></div></div>
+        <div class="card"><h2>สถานที่เกิดเหตุ</h2><div id="invPlaces"></div></div>
+      </div>
+      <div class="card">
+        <div class="hd"><h2>สภ. × ประเภทคดี</h2>
+          <div class="legend">น้อย<span style="gap:2px"><i style="height:12px;width:18px;background:#FFF1EB"></i><i style="height:12px;width:18px;background:#FDD3C2"></i><i style="height:12px;width:18px;background:#FBA585"></i><i style="height:12px;width:18px;background:#F97C52"></i><i style="height:12px;width:18px;background:#FA582D"></i></span>มาก</div></div>
+        <div class="tbox"><table class="hm" id="invHeat"></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="tip hidden" id="tip"></div>
+
+<script>
+/* ===================== ตั้งค่า ===================== */
+// ลิงก์ /exec ของ Apps Script "CL My Stat API" (ว่าง = โหมดตัวอย่าง)
+const CLMS_API = '';
+const SITE_NAMES = { vys12: 'เว็บ วยส.', forensic: 'ระบบบันทึกตรวจพิสูจน์', clmystat: 'CL My Stat' };
+
+/* ===================== utils ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => Number(n || 0).toLocaleString('en-US');
+const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const TH_MF = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const thDate = s => { if (!/^\d{4}-\d{2}-\d{2}/.test(s)) return s || '—'; const [y, m, d] = s.slice(0, 10).split('-').map(Number); return `${d} ${TH_M[m - 1]} ${String(y + 543).slice(-2)}`; };
+const thMonth = ym => { const [y, m] = ym.split('-').map(Number); return `${TH_MF[m - 1]} ${y + 543}`; };
+const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
+function deltaTxt(cur, prev, invert) {
+  if (!prev) return { t: cur ? 'ใหม่ในช่วงนี้' : '—', c: 'var(--graphite)' };
+  const d = (cur - prev) / prev * 100, up = d >= 0, good = invert ? !up : up;
+  return { t: `${up ? '↑' : '↓'} ${Math.abs(d).toFixed(1)}% เทียบช่วงก่อน`, c: Math.abs(d) < .05 ? 'var(--graphite)' : good ? 'var(--good)' : 'var(--bad)' };
+}
+function countBy(arr, key) { const m = new Map(); arr.forEach(x => { const k = typeof key === 'function' ? key(x) : x[key]; m.set(k, (m.get(k) || 0) + 1); }); return m; }
+const sortMap = m => Array.from(m, ([k, v]) => ({ k, v })).sort((a, b) => b.v - a.v);
+
+/* ===================== charts ===================== */
+const tip = $('#tip');
+function showTip(e, html) { tip.innerHTML = html; tip.classList.remove('hidden'); const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+function hideTip() { tip.classList.add('hidden'); }
+document.addEventListener('mouseover', e => { const t = e.target.closest('[data-tip]'); if (t) showTip(e, t.dataset.tip); });
+document.addEventListener('mousemove', e => { const t = e.target.closest('[data-tip]'); if (t) showTip(e, t.dataset.tip); else hideTip(); });
+
+function niceMax(v) { if (v <= 4) return 4; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const s of [1, 2, 2.5, 5, 10]) if (v <= s * p) return s * p; return 10 * p; }
+
+function lineChart(el, labels, series, tipFmt) {
+  const n = labels.length, max = niceMax(Math.max(1, ...series.flatMap(s => s.data)));
+  const X = i => (n === 1 ? 500 : i / (n - 1) * 1000), Y = v => 260 - v / max * 250;
+  const pts = d => d.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  let svg = `<svg class="line-svg" viewBox="0 0 1000 260" preserveAspectRatio="none" role="img" aria-label="กราฟเส้น">`;
+  for (let g = 0; g <= 4; g++) svg += `<line x1="0" x2="1000" y1="${(g * 65).toFixed(1)}" y2="${(g * 65).toFixed(1)}" stroke="#E2E2E2" vector-effect="non-scaling-stroke"/>`;
+  series.forEach(s => {
+    if (s.area) svg += `<path d="M${pts(s.data).split(' ').join(' L')} L${X(n - 1)},260 L${X(0)},260 Z" fill="${s.color}" fill-opacity=".12"/>`;
+    svg += `<polyline points="${pts(s.data)}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2}" ${s.dash ? 'stroke-dasharray="6 6"' : ''} vector-effect="non-scaling-stroke"/>`;
+  });
+  // แถบ hover โปร่งใส
+  const w = 1000 / Math.max(1, n);
+  labels.forEach((l, i) => { svg += `<rect x="${(X(i) - w / 2).toFixed(1)}" y="0" width="${w.toFixed(1)}" height="260" fill="transparent" data-tip="${esc(tipFmt(i))}"/>`; });
+  svg += '</svg>';
+  const step = Math.max(1, Math.ceil(n / 7));
+  const xl = labels.map((l, i) => (i % step === 0 || i === n - 1) ? `<span>${esc(l)}</span>` : '').filter(Boolean).join('');
+  el.innerHTML = `<div class="line-wrap"><div class="yax num"><span>${fmt(max)}</span><span>${fmt(Math.round(max * .75))}</span><span>${fmt(Math.round(max / 2))}</span><span>${fmt(Math.round(max / 4))}</span><span>0</span></div>${svg}<span></span><div class="xax num">${xl}</div></div>`;
+}
+
+function hbars(el, rows, color, suffix) {
+  if (!rows.length) { el.innerHTML = '<div class="empty th">ยังไม่มีข้อมูล</div>'; return; }
+  const max = Math.max(...rows.map(r => r.v)) || 1;
+  el.innerHTML = '<div class="hbars">' + rows.map(r => `<div class="hbar" data-tip="${esc(r.k)} · ${fmt(r.v)}${suffix || ''}"><span class="nm">${esc(r.k)}</span><div class="tr"><div class="fi" style="width:${(r.v / max * 100).toFixed(1)}%;background:${color || 'var(--orange)'}"></div></div><span class="n num">${fmt(r.v)}</span></div>`).join('') + '</div>';
+}
+
+function colBars(el, vals, labels, tipFmt, axis) {
+  const max = Math.max(1, ...vals);
+  el.innerHTML = `<div class="cols">${vals.map((v, i) => `<div style="height:${(v / max * 100).toFixed(1)}%" data-tip="${esc(tipFmt(i))}"></div>`).join('')}</div><div class="xax num">${axis.map(a => `<span>${a}</span>`).join('')}</div>`;
+}
+
+function donut(el, rows, colors) {
+  const tot = rows.reduce((s, r) => s + r.v, 0);
+  if (!tot) { el.innerHTML = '<div class="empty th">ยังไม่มีข้อมูล</div>'; return; }
+  const C = 2 * Math.PI * 60; let off = 0, arcs = '';
+  rows.forEach((r, i) => { const len = r.v / tot * C; arcs += `<circle cx="80" cy="80" r="60" fill="none" stroke="${colors[i % colors.length]}" stroke-width="22" stroke-dasharray="${Math.max(0, len - 2).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" data-tip="${esc(r.k)} · ${pct(r.v, tot)}%"/>`; off += len; });
+  el.innerHTML = `<div class="donut-row"><svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="${esc(rows.map(r => r.k + ' ' + pct(r.v, tot) + '%').join(', '))}"><g transform="rotate(-90 80 80)">${arcs}</g><text x="80" y="80" text-anchor="middle" font-family="Inter" font-weight="700" font-size="24" fill="#141414">${pct(rows[0].v, tot)}%</text><text x="80" y="100" text-anchor="middle" font-size="12" fill="#5C5C5C">${esc(rows[0].k)}</text></svg>
+  <div class="dleg">${rows.map((r, i) => `<div><i style="background:${colors[i % colors.length]}"></i><span>${esc(r.k)}</span><b class="num">${pct(r.v, tot)}%</b></div>`).join('')}</div></div>`;
+}
+
+function kpis(el, items) {
+  el.innerHTML = items.map(k => `<div class="kpi"><div class="l th">${esc(k.l)}</div><div class="v num ${k.txt ? 'txt th' : ''}">${esc(k.v)}</div><div class="d num" style="color:${k.c || 'var(--graphite)'}">${esc(k.d || '')}</div></div>`).join('');
+}
+
+/* ===================== data ===================== */
+let DATA = null, DEMO = !CLMS_API;
+const S = { view: 'web', webR: 7, webSite: 'all', vysMode: 'merged', vysMonth: 'all', vysQ: '', invMonth: 'all', invMode: 'all', invSt: 'all' };
+
+async function api(body) {
+  const r = await fetch(CLMS_API, { method: 'POST', body: JSON.stringify(body), credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+async function load(pass) {
+  if (DEMO) { DATA = demoData(); return true; }
+  const res = await api({ action: 'stats', pass });
+  if (!res.ok) {
+    const m = { auth: 'รหัสผ่านไม่ถูกต้อง', locked: 'ใส่รหัสผิดหลายครั้ง ระบบพักไว้ 10 นาที', 'no-passcode': 'ผู้ดูแลยังไม่ได้ตั้งรหัสผ่านทีม (setPasscode)' };
+    throw new Error(m[res.error] || res.error || 'ดึงข้อมูลไม่สำเร็จ');
+  }
+  DATA = res; return true;
+}
+
+/* ---------- demo ---------- */
+function demoData() {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const now = new Date(), hits = [];
+  const sites = ['vys12', 'vys12', 'vys12', 'forensic', 'forensic', 'clmystat'];
+  const pages = { vys12: ['/vys12/', '/vys12/#v11', '/vys12/#v13'], forensic: ['/บันทึก', '/รายงานประจำวัน', '/สรุป', '/ใบเปลี่ยนเวร'], clmystat: ['/#web', '/#vys', '/#inv'] };
+  const refs = ['(พิมพ์ URL เอง)', '(พิมพ์ URL เอง)', 'line.me', 'line.me', 'google.com', 'sites.google.com', 'facebook.com'];
+  const devs = ['มือถือ', 'มือถือ', 'มือถือ', 'คอมพิวเตอร์', 'คอมพิวเตอร์', 'แท็บเล็ต'];
+  const hw = [1, 0, 0, 0, 0, 1, 2, 5, 9, 10, 9, 8, 6, 8, 9, 8, 7, 5, 4, 5, 6, 4, 2, 1];
+  for (let d = 0; d < 90; d++) {
+    const day = new Date(now); day.setDate(now.getDate() - d);
+    const wd = day.getDay(), n = Math.round((wd === 0 || wd === 6 ? 14 : 34) * (1 + (90 - d) / 220) * (.8 + rnd() * .4));
+    for (let i = 0; i < n; i++) {
+      let h; do { h = Math.floor(rnd() * 24); } while (rnd() * 10 > hw[h]);
+      const t = new Date(day); t.setHours(h, Math.floor(rnd() * 60), Math.floor(rnd() * 60));
+      if (t > now) continue;
+      const site = pick(sites);
+      hits.push({ t: `${ymd(t)}T${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`, site, page: pick(pages[site]), ref: pick(refs), dev: pick(devs), sid: 's' + Math.floor(rnd() * 140) });
+    }
+  }
+  const t5 = new Date(now - 2 * 60000);
+  for (let i = 0; i < 4; i++) hits.push({ t: `${ymd(t5)}T${pad(t5.getHours())}:${pad(t5.getMinutes())}:0${i}`, site: 'vys12', page: '/vys12/', ref: 'line.me', dev: 'มือถือ', sid: 'live' + i });
+  const ST = ['สภ.เมืองเลย', 'สภ.วังสะพุง', 'สภ.เชียงคาน', 'สภ.ด่านซ้าย', 'สภ.ภูเรือ', 'สภ.นาด้วง', 'สภ.ท่าลี่', 'สภ.ภูกระดึง'];
+  const PL = { 'สภ.เมืองเลย': ['ต.กุดป่อง อ.เมืองเลย', 'ต.นาอาน อ.เมืองเลย', 'ต.น้ำสวย อ.เมืองเลย'], 'สภ.วังสะพุง': ['ต.ศรีสงคราม อ.วังสะพุง', 'ต.ผาน้อย อ.วังสะพุง'], 'สภ.เชียงคาน': ['ต.เชียงคาน อ.เชียงคาน'], 'สภ.ด่านซ้าย': ['ต.ด่านซ้าย อ.ด่านซ้าย'], 'สภ.ภูเรือ': ['ต.หนองบัว อ.ภูเรือ'], 'สภ.นาด้วง': ['ต.นาด้วง อ.นาด้วง'], 'สภ.ท่าลี่': ['ต.ท่าลี่ อ.ท่าลี่'], 'สภ.ภูกระดึง': ['ต.ศรีฐาน อ.ภูกระดึง'] };
+  const vys = [];
+  for (let i = 0; i < 70; i++) {
+    const st = rnd() < .4 ? ST[0] : pick(ST), d = new Date(now); d.setDate(now.getDate() - Math.floor(rnd() * 150));
+    const rec = { at: ymd(d) + 'T10:00', st, no: `${100 + Math.floor(rnd() * 400)}/2569`, date: ymd(d), ev: 1 + Math.floor(rnd() * 6), place: pick(PL[st]), doc: pick(['v12', 'v12', 'v11', 'v13']), act: pick(['print', 'word']) };
+    vys.push(rec);
+    if (rnd() < .35) vys.push(Object.assign({}, rec, { doc: 'v11' }));
+    if (rnd() < .15) vys.push(Object.assign({}, rec, { ev: rec.ev + 1 }));
+    if (rnd() < .06) vys.push(Object.assign({}, rec, { ev: rec.ev + 1, place: 'บ้านเลขที่ไม่ระบุ' }));
+  }
+  const TY = ['ลักทรัพย์', 'ยาเสพติด', 'ทำร้ายร่างกาย', 'อุบัติเหตุจราจร', 'ชันสูตรศพ', 'วางเพลิง', 'ตรวจเก็บวัตถุพยาน'];
+  const TW = [10, 7, 4, 6, 3, 1, 5];
+  const PLC = ['บ้านพักอาศัย', 'บ้านพักอาศัย', 'บ้านพักอาศัย', 'ถนน / ทางหลวง', 'ถนน / ทางหลวง', 'ร้านค้า / ตลาด', 'ไร่ / สวน', 'สถานที่ราชการ', 'วัด'];
+  const inv = [];
+  for (let i = 0; i < 260; i++) {
+    let ty; do { ty = Math.floor(rnd() * TY.length); } while (rnd() * 10 > TW[ty]);
+    const d = new Date(now); d.setDate(now.getDate() - Math.floor(rnd() * 120));
+    inv.push({ date: ymd(d), mode: ty === 6 ? 'ตรวจเก็บในที่ตั้ง' : 'ออกตรวจสถานที่เกิดเหตุ', type: TY[ty], st: rnd() < .35 ? ST[0] : pick(ST), place: pick(PLC) });
+  }
+  return { ok: true, at: `${ymd(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`, vys, inv, hits };
+}
+
+/* ===================== WEB VIEW ===================== */
+function renderWeb() {
+  const all = DATA.hits || [];
+  const sites = Array.from(new Set(all.map(h => h.site))).sort();
+  const sel = $('#webSite');
+  const opts = '<option value="all">ทุกเว็บ</option>' + sites.map(s => `<option value="${esc(s)}">${esc(SITE_NAMES[s] || s)}</option>`).join('');
+  if (sel.innerHTML !== opts) sel.innerHTML = opts;
+  sel.value = sites.includes(S.webSite) ? S.webSite : 'all';
+  const hits = all.filter(h => S.webSite === 'all' || h.site === S.webSite);
+  const now = new Date(), R = S.webR;
+  const start = new Date(now); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (R - 1));
+  const pStart = new Date(start); pStart.setDate(pStart.getDate() - R);
+  const ts = h => new Date(h.t);
+  const cur = hits.filter(h => ts(h) >= start), prev = hits.filter(h => ts(h) >= pStart && ts(h) < start);
+  const uniq = a => new Set(a.map(h => h.sid)).size;
+  const online = new Set(all.filter(h => now - ts(h) < 5 * 60000).map(h => h.sid)).size;
+  const days = new Set(cur.map(h => h.t.slice(0, 10))).size || 1;
+  const dv = deltaTxt(uniq(cur), uniq(prev)), dp = deltaTxt(cur.length, prev.length);
+  kpis($('#webKpis'), [
+    { l: 'ผู้เข้าชม (ไม่ซ้ำ)', v: fmt(uniq(cur)), d: dv.t, c: dv.c },
+    { l: 'การเปิดหน้า', v: fmt(cur.length), d: dp.t, c: dp.c },
+    { l: 'เฉลี่ยต่อวัน', v: fmt(Math.round(cur.length / days)), d: `${days} วันที่มีการใช้งาน` },
+    { l: 'ออนไลน์ตอนนี้', v: fmt(online), d: 'ใน 5 นาทีล่าสุด', c: 'var(--orange-ink)' }
+  ]);
+  // line chart
+  let labels = [], buckets = [], pb = [];
+  if (R === 1) {
+    labels = Array.from({ length: 24 }, (_, h) => pad(h) + ':00');
+    buckets = labels.map(() => []); pb = labels.map(() => []);
+    cur.forEach(h => buckets[ts(h).getHours()].push(h)); prev.forEach(h => pb[ts(h).getHours()].push(h));
+  } else {
+    for (let i = 0; i < R; i++) { const d = new Date(start); d.setDate(d.getDate() + i); labels.push(thDate(ymd(d)).replace(/ \d\d$/, '')); buckets.push([]); pb.push([]); }
+    const di = d => Math.floor((new Date(d.t.slice(0, 10) + 'T00:00') - start) / 86400000);
+    cur.forEach(h => { const i = di(h); if (buckets[i]) buckets[i].push(h); });
+    prev.forEach(h => { const i = di(h) + R; if (pb[i]) pb[i].push(h); });
+  }
+  const vis = buckets.map(uniq), pv = buckets.map(b => b.length), pvis = pb.map(uniq);
+  $('#webLineTitle').textContent = 'ผู้เข้าชมและการเปิดหน้า · ' + (R === 1 ? 'วันนี้ รายชั่วโมง' : R + ' วันล่าสุด');
+  lineChart($('#webLine'), labels, [
+    { data: pvis, color: '#A3A3A3', dash: true },
+    { data: pv, color: '#1F3B5C' },
+    { data: vis, color: '#FA582D', area: true, w: 2.5 }
+  ], i => `<b>${labels[i]}</b><br>ผู้เข้าชม ${fmt(vis[i])} · เปิดหน้า ${fmt(pv[i])}<br>ช่วงก่อนหน้า ${fmt(pvis[i])}`);
+  const hrs = Array(24).fill(0); cur.forEach(h => hrs[ts(h).getHours()]++);
+  colBars($('#webHours'), hrs, null, i => `${pad(i)}:00–${pad(i)}:59 · ${fmt(hrs[i])} ครั้ง`, ['00', '06', '12', '18', '23']);
+  donut($('#webDev'), sortMap(countBy(cur, 'dev')), ['#FA582D', '#1F3B5C', '#8FBCE6', '#A3A3A3']);
+  hbars($('#webSites'), sortMap(countBy(cur, h => SITE_NAMES[h.site] || h.site)), 'var(--navy)', ' ครั้ง');
+  hbars($('#webPages'), sortMap(countBy(cur, h => (S.webSite === 'all' ? (SITE_NAMES[h.site] || h.site) + ' ' : '') + h.page)).slice(0, 8), null, ' ครั้ง');
+  hbars($('#webRefs'), sortMap(countBy(cur, h => h.ref || '(พิมพ์ URL เอง)')).slice(0, 8), null, ' ครั้ง');
+  const last = cur.slice().sort((a, b) => (a.t < b.t ? 1 : -1)).slice(0, 12);
+  $('#webLog').innerHTML = `<thead><tr><th style="width:16%">เวลา</th><th style="width:22%">เว็บ</th><th style="width:26%">หน้า</th><th style="width:20%">มาจาก</th><th style="width:16%">อุปกรณ์</th></tr></thead><tbody>${last.length ? last.map(h => `<tr><th class="num">${thDate(h.t)} ${h.t.slice(11, 16)}</th><td>${esc(SITE_NAMES[h.site] || h.site)}</td><td>${esc(h.page)}</td><td>${esc(h.ref || '(พิมพ์ URL เอง)')}</td><td>${esc(h.dev)}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">ยังไม่มีการเข้าใช้งานในช่วงนี้</td></tr>'}</tbody>`;
+}
+
+/* ===================== VYS VIEW ===================== */
+// กฎรวมคดี: สภ. + เลขที่คดี ต้องตรงกัน และ วันที่/ของกลาง/ที่เกิดเหตุ ต่างกันได้ไม่เกิน 1 ช่อง
+const norm = s => String(s || '').replace(/\s+/g, ' ').trim();
+const normNo = s => norm(s).replace(/\s/g, '');
+function mergeVys(rows) {
+  const groups = [];
+  rows.forEach(r => {
+    const g = groups.find(x => norm(x.rep.st) === norm(r.st) && normNo(x.rep.no) === normNo(r.no) &&
+      [['date', norm], ['ev', String], ['place', norm]].filter(([f, n]) => n(x.rep[f]) !== n(r[f])).length <= 1);
+    if (g) g.items.push(r); else groups.push({ rep: r, items: [r] });
+  });
+  return groups;
+}
+const gEv = g => Math.max(...g.items.map(i => Number(i.ev) || 0));
+function renderVys() {
+  const rows = (DATA.vys || []).slice().sort((a, b) => (a.at < b.at ? -1 : 1));
+  const months = Array.from(new Set(rows.map(r => (r.date || r.at).slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))).sort().reverse();
+  const sel = $('#vysMonth');
+  const opts = '<option value="all">ทุกเดือน</option>' + months.map(m => `<option value="${m}">${thMonth(m)}</option>`).join('');
+  if (sel.innerHTML !== opts) sel.innerHTML = opts;
+  sel.value = months.includes(S.vysMonth) ? S.vysMonth : 'all';
+  const inMonth = r => S.vysMonth === 'all' || (r.date || r.at).slice(0, 7) === S.vysMonth;
+  const groupsAll = mergeVys(rows);
+  const groups = groupsAll.filter(g => inMonth(g.rep));
+  const raw = rows.filter(inMonth);
+  const evTotal = groups.reduce((s, g) => s + gEv(g), 0);
+  kpis($('#vysKpis'), [
+    { l: 'เอกสาร วยส. ที่ส่งเข้า', v: fmt(raw.length), d: 'ทุกฉบับ ก่อนรวม' },
+    { l: 'คดี (หลังรวมซ้ำ)', v: fmt(groups.length), d: `รวมซ้ำไป ${fmt(raw.length - groups.length)} ฉบับ` },
+    { l: 'ของกลางรวม', v: fmt(evTotal), d: 'นับคดีละครั้ง ใช้ค่าสูงสุด' },
+    { l: 'สภ. ที่ส่งข้อมูล', v: fmt(new Set(groups.map(g => norm(g.rep.st))).size), d: 'จังหวัดเลย' }
+  ]);
+  const bySt = new Map(), byEv = new Map();
+  groups.forEach(g => { const k = norm(g.rep.st) || '(ไม่ระบุ)'; bySt.set(k, (bySt.get(k) || 0) + 1); byEv.set(k, (byEv.get(k) || 0) + gEv(g)); });
+  hbars($('#vysSt'), sortMap(bySt), null, ' คดี');
+  hbars($('#vysEv'), sortMap(byEv), 'var(--navy)', ' ชิ้น');
+  // รายเดือน 12 เดือนล่าสุด
+  const now = new Date(), ms = [];
+  for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); ms.push(`${d.getFullYear()}-${pad(d.getMonth() + 1)}`); }
+  const mc = ms.map(m => groupsAll.filter(g => (g.rep.date || g.rep.at).slice(0, 7) === m).length);
+  colBars($('#vysMonthly'), mc, null, i => `${thMonth(ms[i])} · ${fmt(mc[i])} คดี`, [TH_M[+ms[0].slice(5) - 1], TH_M[+ms[4].slice(5) - 1], TH_M[+ms[8].slice(5) - 1], TH_M[+ms[11].slice(5) - 1]]);
+  // ตาราง
+  const q = norm(S.vysQ).toLowerCase();
+  const hit = r => !q || [r.st, r.no, r.place].some(v => norm(v).toLowerCase().includes(q));
+  const FN = { date: 'วันที่', ev: 'ของกลาง', place: 'ที่เกิดเหตุ' };
+  let body;
+  if (S.vysMode === 'merged') {
+    const list = groups.filter(g => g.items.some(hit)).reverse();
+    $('#vysTblTitle').textContent = `รายการคดี · รวมคดีซ้ำแล้ว (${fmt(list.length)})`;
+    body = list.map(g => {
+      const diffs = ['date', 'ev', 'place'].filter(f => g.items.some(i => norm(i[f]) !== norm(g.rep[f])));
+      const evs = g.items.map(i => Number(i.ev) || 0), lo = Math.min(...evs), hi = Math.max(...evs);
+      const docs = Array.from(new Set(g.items.map(i => ({ v12: 'วยส.๑๒', v11: 'วยส.๑๑', v13: 'วยส.๑๓' }[i.doc] || i.doc)))).join(', ');
+      return `<tr><th>${esc(g.rep.st)}</th><td class="num">${esc(g.rep.no)}</td><td class="num">${thDate(g.rep.date)}</td><td class="r num">${lo === hi ? lo : lo + '–' + hi}</td><td>${esc(g.rep.place)}</td><td><span class="badge ${g.items.length > 1 ? 'b-merge' : 'b-one'}">${g.items.length > 1 ? 'รวม ' + g.items.length + ' ฉบับ' : '1 ฉบับ'}</span> <span style="font-size:12px;color:var(--graphite)">${esc(docs)}</span>${diffs.length ? `<span class="diff">ต่างกันที่: ${diffs.map(f => FN[f]).join(', ')}</span>` : ''}</td></tr>`;
+    });
+  } else {
+    const list = raw.filter(hit).reverse();
+    $('#vysTblTitle').textContent = `รายการคดี · ทุกฉบับตามที่ส่งเข้า (${fmt(list.length)})`;
+    body = list.map(r => {
+      const g = groupsAll.find(x => x.items.includes(r)); const dup = g && g.items.length > 1 && g.rep !== r;
+      return `<tr><th>${esc(r.st)}</th><td class="num">${esc(r.no)}</td><td class="num">${thDate(r.date)}</td><td class="r num">${esc(r.ev)}</td><td>${esc(r.place)}</td><td><span class="badge ${dup ? 'b-dup' : 'b-one'}">${dup ? 'ซ้ำกับฉบับก่อนหน้า' : 'ฉบับแรก'}</span> <span style="font-size:12px;color:var(--graphite)">ส่งเมื่อ ${thDate(r.at)} ${esc((r.at || '').slice(11, 16))}</span></td></tr>`;
+    });
+  }
+  $('#vysTbl').innerHTML = `<thead><tr><th style="width:14%">สภ.</th><th style="width:12%">เลขที่คดี</th><th style="width:12%">วันที่เกิดเหตุ</th><th style="width:9%" class="r">ของกลาง</th><th style="width:23%">ที่เกิดเหตุ</th><th style="width:30%">เอกสาร</th></tr></thead><tbody>${body.length ? body.join('') : '<tr><td colspan="6" class="empty">ไม่พบรายการ</td></tr>'}</tbody>`;
+}
+
+/* ===================== INV VIEW ===================== */
+const HEAT = ['#FFF1EB', '#FDD3C2', '#FBA585', '#F97C52', '#FA582D'];
+function renderInv() {
+  const all = DATA.inv || [];
+  const months = Array.from(new Set(all.map(r => r.date.slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))).sort().reverse();
+  const ms = $('#invMonth'), mo = '<option value="all">ทุกเดือน</option>' + months.map(m => `<option value="${m}">${thMonth(m)}</option>`).join('');
+  if (ms.innerHTML !== mo) ms.innerHTML = mo; ms.value = months.includes(S.invMonth) ? S.invMonth : 'all';
+  const modes = Array.from(new Set(all.map(r => r.mode || 'ไม่ระบุลักษณะงาน')));
+  const md = $('#invMode'), mdo = '<option value="all">ทุกลักษณะงาน</option>' + modes.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  if (md.innerHTML !== mdo) md.innerHTML = mdo; md.value = modes.includes(S.invMode) ? S.invMode : 'all';
+  const rows = all.filter(r => (ms.value === 'all' || r.date.slice(0, 7) === ms.value) && (md.value === 'all' || (r.mode || 'ไม่ระบุลักษณะงาน') === md.value));
+  const st = r => norm(r.st) || '(ไม่ระบุ)', ty = r => norm(r.type) || '(ไม่ระบุ)', pl = r => norm(r.place) || '(ไม่ระบุ)';
+  const T = sortMap(countBy(rows, ty)), STs = sortMap(countBy(rows, st)), P = sortMap(countBy(rows, pl));
+  const top = (a, n) => (a[0] ? { v: a[0].k, d: `${fmt(a[0].v)} คดี · ${pct(a[0].v, n)}%` } : { v: '—', d: '' });
+  const t1 = top(T, rows.length), s1 = top(STs, rows.length), p1 = top(P, rows.length);
+  kpis($('#invKpis'), [
+    { l: 'คดีทั้งหมด', v: fmt(rows.length), d: `${STs.length} สภ. · ${T.length} ประเภท` },
+    { l: 'ประเภทที่พบมากสุด', v: t1.v, d: t1.d, txt: true },
+    { l: 'สภ. ที่มีคดีมากสุด', v: s1.v, d: s1.d, txt: true },
+    { l: 'สถานที่เกิดเหตุบ่อยสุด', v: p1.v, d: p1.d, txt: true }
+  ]);
+  if (S.invSt !== 'all' && !STs.some(s => s.k === S.invSt)) S.invSt = 'all';
+  $('#invChips').innerHTML = [{ k: 'all' }].concat(STs).map(s => `<button class="chip ${S.invSt === s.k ? 'on' : ''}" role="tab" aria-selected="${S.invSt === s.k}" data-st="${esc(s.k)}">${s.k === 'all' ? 'ทุก สภ.' : esc(s.k.replace(/^สภ\./, ''))}</button>`).join('');
+  hbars($('#invTypes'), sortMap(countBy(rows.filter(r => S.invSt === 'all' || st(r) === S.invSt), ty)), null, ' คดี');
+  hbars($('#invPlaces'), P.slice(0, 8), 'var(--navy)', ' คดี');
+  // heatmap
+  const types = T.slice(0, 7).map(t => t.k), others = T.length > 7;
+  const cols = others ? types.concat(['อื่น ๆ']) : types;
+  const cell = (s, c) => rows.filter(r => st(r) === s && (c === 'อื่น ๆ' ? !types.includes(ty(r)) : ty(r) === c)).length;
+  const grid = STs.map(s => ({ s: s.k, v: cols.map(c => cell(s.k, c)), tot: s.v }));
+  const max = Math.max(1, ...grid.flatMap(g => g.v));
+  const shade = v => (v === 0 ? '#FFFFFF' : HEAT[Math.min(4, Math.floor(v / max * 4.999))]);
+  $('#invHeat').innerHTML = grid.length ? `<thead><tr><th scope="col" style="text-align:left">สภ.</th>${cols.map(c => `<th scope="col">${esc(c)}</th>`).join('')}<th scope="col">รวม</th></tr></thead><tbody>${grid.map(g => `<tr><th scope="row">${esc(g.s)}</th>${g.v.map((v, i) => `<td style="background:${shade(v)};${v === 0 ? 'color:#A3A3A3;border:1px solid #F0F0F0' : ''}" data-tip="${esc(g.s)} · ${esc(cols[i])} · ${v} คดี">${v}</td>`).join('')}<td class="tot">${g.tot}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="empty">ยังไม่มีข้อมูล</td></tr></tbody>';
+}
+
+/* ===================== shell ===================== */
+function render() {
+  if (!DATA) return;
+  const nowMs = Date.now();
+  $('#navLive span').textContent = new Set((DATA.hits || []).filter(h => nowMs - new Date(h.t) < 5 * 60000).map(h => h.sid)).size;
+  $('#syncAt').textContent ='ซิงก์ล่าสุด ' + thDate(DATA.at) + ' ' + String(DATA.at || '').slice(11, 16);
+  $$('.navbtn').forEach(b => b.classList.toggle('on', b.dataset.view === S.view));
+  $$('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'v-' + S.view));
+  ({ web: renderWeb, vys: renderVys, inv: renderInv })[S.view]();
+}
+function setView(v) { S.view = v; if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); render(); window.scrollTo(0, 0); }
+
+function bind() {
+  $$('.navbtn').forEach(b => b.onclick = () => setView(b.dataset.view));
+  $$('#webRange button').forEach(b => b.onclick = () => { S.webR = +b.dataset.r; $$('#webRange button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $('#webSite').onchange = e => { S.webSite = e.target.value; render(); };
+  $$('#vysMode button').forEach(b => b.onclick = () => { S.vysMode = b.dataset.m; $$('#vysMode button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $('#vysMonth').onchange = e => { S.vysMonth = e.target.value; render(); };
+  $('#vysSearch').oninput = e => { S.vysQ = e.target.value; render(); };
+  $('#invMonth').onchange = e => { S.invMonth = e.target.value; render(); };
+  $('#invMode').onchange = e => { S.invMode = e.target.value; render(); };
+  $('#invChips').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; S.invSt = b.dataset.st; render(); };
+  $('#refresh').onclick = refresh;
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (DATA && ['web', 'vys', 'inv'].includes(h) && h !== S.view) setView(h); });
+  $('#logout').onclick = () => { sessionStorage.removeItem('clms_pass'); DATA = null; showLogin(); };
+}
+
+async function refresh() {
+  const btn = $('#refresh'); btn.disabled = true; btn.textContent = 'กำลังดึงข้อมูล…';
+  try { await load(sessionStorage.getItem('clms_pass') || PASS); $('#errNote').classList.add('hidden'); render(); }
+  catch (e) { $('#errNote').textContent = 'ดึงข้อมูลไม่สำเร็จ: ' + e.message; $('#errNote').classList.remove('hidden'); }
+  finally { btn.disabled = false; btn.textContent = 'ดึงข้อมูลใหม่'; }
+}
+
+let PASS = '';
+function showLogin() { $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); $('#pass').value = ''; $('#pass').focus(); }
+function showApp() {
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#demoNote').classList.toggle('hidden', !DEMO);
+  const h = location.hash.slice(1); S.view = ['web', 'vys', 'inv'].includes(h) ? h : 'web'; render();
+}
+
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const btn = $('#loginBtn'), msg = $('#loginMsg'); msg.textContent = ''; btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ…';
+  try {
+    PASS = $('#pass').value;
+    await load(PASS);
+    if ($('#remember').checked) sessionStorage.setItem('clms_pass', PASS);
+    showApp();
+  } catch (err) { msg.textContent = err.message; }
+  finally { btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ →'; }
+};
+
+/* นับการเข้าใช้ CL My Stat เอง */
+function trackSelf() {
+  if (!CLMS_API) return;
+  let sid = localStorage.getItem('clms_sid'); if (!sid) { sid = Math.random().toString(36).slice(2, 12); localStorage.setItem('clms_sid', sid); }
+  const dev = /iPad|Tablet/i.test(navigator.userAgent) ? 'แท็บเล็ต' : /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'มือถือ' : 'คอมพิวเตอร์';
+  let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { }
+  fetch(CLMS_API, { method: 'POST', mode: 'no-cors', keepalive: true, body: JSON.stringify({ action: 'hit', site: 'clmystat', page: '/' + (location.hash || ''), ref: ref || '(พิมพ์ URL เอง)', dev, sid }) }).catch(() => { });
+}
+
+(async function init() {
+  bind(); trackSelf();
+  if (DEMO) { await load(''); showApp(); return; }
+  const saved = sessionStorage.getItem('clms_pass');
+  if (saved) { try { PASS = saved; await load(saved); showApp(); return; } catch (e) { sessionStorage.removeItem('clms_pass'); } }
+  showLogin();
+})();
+</script>
+</body>
+</html>
