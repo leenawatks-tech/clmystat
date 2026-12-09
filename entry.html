@@ -148,6 +148,10 @@ select:focus{padding-right:39px}
 .opt:hover{border-color:var(--ink)}
 .opt input{width:20px;height:20px;accent-color:var(--orange);margin:0;flex:none}
 .opt:has(input:checked){border-color:var(--orange);background:var(--orange-soft);font-weight:700;box-shadow:inset 0 0 0 1px var(--orange)}
+.mode-date{max-width:420px;margin-top:16px}
+#outer .pk:first-of-type{margin-top:14px}
+#layers>.btn{margin-top:12px}
+#layers .pk:first-child{margin-top:0}
 .seg.invalid{outline:2px solid var(--bad);outline-offset:4px;background:transparent!important}
 .sec{margin-top:16px;padding:14px 16px;background:var(--mist)}
 .sec-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:15px;font-weight:700}
@@ -296,9 +300,29 @@ dl.kv dd{margin:0}
             <label class="opt"><input type="radio" name="mode" value="ตรวจพิสูจน์ยาเสพติด"><span>ตรวจพิสูจน์ยาเสพติด</span></label>
           </div>
           <p class="hint" id="modeHint" style="margin:8px 0 0"></p>
+          <div class="mode-date hidden" id="modeDateBox">
+            <label for="f-mdate-btn" id="modeDateLbl">วันที่</label>
+            <div class="dp" id="dp2">
+              <input type="hidden" id="f-mdate">
+              <button type="button" class="dp-btn" id="f-mdate-btn" aria-haspopup="dialog" aria-expanded="false">
+                <span id="f-mdate-txt" class="ph">เลือกวันที่</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+              </button>
+            </div>
+          </div>
         </fieldset>
         <div class="span4"><label for="f-note">หมายเหตุ</label><input type="text" id="f-note"></div>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h2>ลักษณะหีบห่อภายนอก</h2><span class="count">เลือกได้หลายอย่าง · ใส่รูปได้อย่างละ 4 รูป</span></div>
+      <div id="outer"></div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h2>แพ็กเกจของกลาง</h2><span class="count"><b id="layerCount" class="num">0</b> / 20 ชั้น · ใส่รูปได้ชั้นละ 4 รูป</span></div>
+      <div id="layers"></div>
     </div>
 
     <div class="card">
@@ -381,14 +405,16 @@ class AuthErr extends Error {}
 const mockDB = {
   cases: [
     { id: 'C0001', station: 'สภ.ปากชม', date: '2026-11-02', village: 'บ้านปากเนียม', subdistrict: 'ห้วยพิชัย', district: 'ปากชม', province: 'เลย', note: '' },
-    { id: 'C0002', station: 'สภ.เชียงคาน', date: '2026-10-11', village: 'ห้วยซาก', subdistrict: 'บุฮม', district: 'เชียงคาน', province: 'เลย', note: '', mode: 'ตรวจพิสูจน์ยาเสพติด' }
+    { id: 'C0002', station: 'สภ.เชียงคาน', date: '2026-10-11', village: 'ห้วยซาก', subdistrict: 'บุฮม', district: 'เชียงคาน', province: 'เลย', note: '', mode: 'ตรวจพิสูจน์ยาเสพติด', modeDate: '2026-10-12' }
   ],
+  pack: {
+    C0002: { outer: [{ type: 'กระสอบพลาสติก', qty: '1 ใบ', size: '60 x 90 ซม.', color: 'ขาว', mark: 'อักษรจีนสีแดง', imgs: [] }, { type: 'ถังน้ำมัน', qty: '1 ใบ', size: '', color: 'น้ำเงิน', mark: '', imgs: [] }],
+      layers: [{ type: 'ถุงพลาสติก', qty: '50 ถุง', mark: '', imgs: [] }, { type: 'ห่อกระดาษชุบไข', qty: '200 ห่อ', mark: 'ตัวเลข 999', imgs: [] }] }
+  },
   items: {
     C0001: [{ desc: 'วัตถุเม็ดกลมแบนสีแดง ด้านหนึ่งปรากฏอักษร WY อีกด้านผิวเรียบ', qty: 40000, unit: 'เม็ด' }],
     C0002: [{ desc: 'วัตถุเม็ดกลมแบนสีแดง ด้านหนึ่งปรากฏอักษร WY อีกด้านผิวเรียบ', qty: 11859, unit: 'เม็ด', subs: [{ name: 'Methamphetamine', pct: 18.5 }, { name: 'Caffeine', pct: 61.2 }, { name: 'Ketamine', pct: 2 }],
-      tests: { marquis: 'สีส้ม-สีน้ำตาล', simon: 'สีน้ำเงิน', mandelin: '', otherName: '', otherResult: '' },
-      cont: [{ type: 'กระสอบพลาสติก', qty: '1 ใบ', size: '60 x 90 ซม.', color: 'ขาว', mark: 'อักษรจีนสีแดง', imgs: [] }, { type: 'ถังน้ำมัน', qty: '1 ใบ', size: '', color: 'น้ำเงิน', mark: '', imgs: [] }],
-      layers: [{ type: 'ถุงพลาสติก', qty: '50 ถุง', mark: '', imgs: [] }, { type: 'ห่อกระดาษชุบไข', qty: '200 ห่อ', mark: 'ตัวเลข 999', imgs: [] }] }, { desc: 'วัตถุเม็ดกลมแบนสีเขียว ด้านหนึ่งปรากฏอักษร A อีกด้าน Y1', qty: 118, unit: 'เม็ด' }]
+      tests: { marquis: 'สีส้ม-สีน้ำตาล', simon: 'สีน้ำเงิน', mandelin: '', otherName: '', otherResult: '' } }, { desc: 'วัตถุเม็ดกลมแบนสีเขียว ด้านหนึ่งปรากฏอักษร A อีกด้าน Y1', qty: 118, unit: 'เม็ด' }]
   },
   files: {}
 };
@@ -398,14 +424,14 @@ async function mockApi(req) {
   switch (req.action) {
     case 'bd_init': return { stations: DEFAULT_STATIONS, units: ['เม็ด', 'กรัม', 'กิโลกรัม', 'ถุง', 'ห่อ', 'ซอง', 'แพ็ค', 'ชิ้น'], maxItems: 20 };
     case 'bd_list': return d.cases.map((c, i) => ({ ...c, no: i + 1, items: (d.items[c.id] || []).length }));
-    case 'bd_get': { const i = d.cases.findIndex(c => c.id === req.id); return { case: { ...d.cases[i], no: i + 1 }, items: (d.items[req.id] || []).map((x, k) => ({ no: k + 1, combo: '', front: '', back: '', note: '', ...x })) }; }
+    case 'bd_get': { const i = d.cases.findIndex(c => c.id === req.id); return { case: { ...d.cases[i], no: i + 1 }, outer: d.pack[req.id]?.outer || [], layers: d.pack[req.id]?.layers || [], items: (d.items[req.id] || []).map((x, k) => ({ no: k + 1, combo: '', front: '', back: '', note: '', ...x })) }; }
     case 'bd_upload': { const id = 'mock' + Math.random().toString(36).slice(2); d.files[id] = { mime: req.mime, data: req.data }; return { id }; }
     case 'bd_image': return d.files[req.id];
     case 'bd_save': {
       let id = req.case.id;
       if (!id) { id = 'C' + String(d.cases.length + 1).padStart(4, '0'); d.cases.push({ ...req.case, id }); }
       else { const i = d.cases.findIndex(c => c.id === id); d.cases[i] = { ...d.cases[i], ...req.case }; }
-      d.items[id] = req.items.map(x => ({ ...x })); return { id };
+      d.items[id] = req.items.map(x => ({ ...x })); d.pack[id] = { outer: req.outer, layers: req.layers }; return { id };
     }
   }
 }
@@ -448,14 +474,22 @@ const place = c => [c.village, c.subdistrict && 'ต.' + c.subdistrict, c.distri
 const TH_MF = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
 const p2 = n => String(n).padStart(2, '0');
 const isoOf = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
-const dp = { y: 0, m: 0 };
+// ปฏิทินเดียวใช้กับหลายช่อง: วันที่เกิดเหตุ และวันที่ตามลักษณะงาน
+const DP_T = {
+  date: { inp: '#f-date', btn: '#f-date-btn', txt: '#f-date-txt', wrap: '#dp' },
+  mdate: { inp: '#f-mdate', btn: '#f-mdate-btn', txt: '#f-mdate-txt', wrap: '#dp2' }
+};
+const dp = { y: 0, m: 0, t: 'date' };
+const dpT = () => DP_T[dp.t];
 function syncDate() {   // ค่าในช่องซ่อน (ISO) → ข้อความบนปุ่ม
-  const v = $('#f-date').value, m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v), t = $('#f-date-txt');
-  t.textContent = m ? `${+m[3]} ${TH_MF[+m[2] - 1]} ${+m[1] + 543}` : 'เลือกวันที่';
-  t.classList.toggle('ph', !m);
+  Object.values(DP_T).forEach(T => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec($(T.inp).value), t = $(T.txt);
+    t.textContent = m ? `${+m[3]} ${TH_MF[+m[2] - 1]} ${+m[1] + 543}` : 'เลือกวันที่';
+    t.classList.toggle('ph', !m);
+  });
 }
 function dpRender() {
-  const today = isoOf(new Date()), sel = $('#f-date').value;
+  const today = isoOf(new Date()), sel = $(dpT().inp).value;
   $('#dp-m').value = dp.m; $('#dp-y').value = dp.y;
   const first = new Date(dp.y, dp.m, 1).getDay(), n = new Date(dp.y, dp.m + 1, 0).getDate();
   let h = '<span></span>'.repeat(first);
@@ -467,20 +501,26 @@ function dpRender() {
   const now = new Date();
   $('#dp-next').disabled = dp.y > now.getFullYear() || (dp.y === now.getFullYear() && dp.m >= now.getMonth());
 }
-function dpOpen() {
-  const v = $('#f-date').value, base = /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + 'T00:00') : new Date();
+function dpOpen(key) {
+  if (!$('#dp-pop').classList.contains('hidden')) dpClose();
+  dp.t = key || 'date';
+  $(dpT().wrap).appendChild($('#dp-pop'));
+  $('#dp-pop').setAttribute('aria-label', $(`label[for="${dpT().btn.slice(1)}"]`)?.textContent.replace('*', '').trim() || 'เลือกวันที่');
+  const v = $(dpT().inp).value, base = /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + 'T00:00') : new Date();
   dp.y = base.getFullYear(); dp.m = base.getMonth();
   const ny = new Date().getFullYear();
   $('#dp-m').innerHTML = TH_MF.map((x, i) => `<option value="${i}">${x}</option>`).join('');
   $('#dp-y').innerHTML = Array.from({ length: 16 }, (_, i) => ny - i).map(y => `<option value="${y}">${y + 543}</option>`).join('');
   dpRender();
-  $('#dp-pop').classList.remove('hidden'); $('#f-date-btn').setAttribute('aria-expanded', 'true');
+  $('#dp-pop').classList.remove('hidden'); $(dpT().btn).setAttribute('aria-expanded', 'true');
   ($('#dp-days .sel') || $('#dp-days .today') || $('#dp-m')).focus();
 }
-function dpClose(focusBtn) { $('#dp-pop').classList.add('hidden'); $('#f-date-btn').setAttribute('aria-expanded', 'false'); if (focusBtn) $('#f-date-btn').focus(); }
-function dpPick(iso) { $('#f-date').value = iso; syncDate(); $('#f-date-btn').classList.remove('invalid'); setDirty(); dpClose(true); }
+function dpClose(focusBtn) { $('#dp-pop').classList.add('hidden'); $(dpT().btn).setAttribute('aria-expanded', 'false'); if (focusBtn) $(dpT().btn).focus(); }
+function dpPick(iso) { $(dpT().inp).value = iso; syncDate(); $(dpT().btn).classList.remove('invalid'); setDirty(); dpClose(true); }
 function dpShift(k) { const d = new Date(dp.y, dp.m + k, 1); if (d > new Date()) return; dp.y = d.getFullYear(); dp.m = d.getMonth(); dpRender(); }
-$('#f-date-btn').onclick = () => ($('#dp-pop').classList.contains('hidden') ? dpOpen() : dpClose());
+Object.entries(DP_T).forEach(([key, T]) => {
+  $(T.btn).onclick = () => (!$('#dp-pop').classList.contains('hidden') && dp.t === key ? dpClose() : dpOpen(key));
+});
 $('#dp-prev').onclick = () => dpShift(-1);
 $('#dp-next').onclick = () => dpShift(1);
 $('#dp-m').onchange = e => { dp.m = +e.target.value; dpRender(); };
@@ -488,8 +528,8 @@ $('#dp-y').onchange = e => { dp.y = +e.target.value; dpRender(); };
 $('#dp-days').onclick = e => { const b = e.target.closest('[data-d]'); if (b) dpPick(b.dataset.d); };
 $('#dp-today').onclick = () => dpPick(isoOf(new Date()));
 $('#dp-close').onclick = () => dpClose(true);
-document.addEventListener('mousedown', e => { if (!$('#dp-pop').classList.contains('hidden') && !e.target.closest('#dp')) dpClose(); });
-$('#dp').addEventListener('keydown', e => {
+document.addEventListener('mousedown', e => { if (!$('#dp-pop').classList.contains('hidden') && !e.target.closest(dpT().wrap)) dpClose(); });
+$('#dp-pop').addEventListener('keydown', e => {
   if (e.key === 'Escape') { dpClose(true); return; }
   const b = e.target.closest('.dp-day'); if (!b) return;
   const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!mv) return;
@@ -525,14 +565,27 @@ const imgsIn = a => blankImgs().map((_, k) => a && a[k] ? { id: a[k], preview: n
 const blankCont = type => ({ type, other: '', qty: '', size: '', color: '', mark: '', imgs: blankImgs() });
 const blankLayer = () => ({ type: '', other: '', qty: '', mark: '', imgs: blankImgs() });
 const getMode = () => document.querySelector('input[name=mode]:checked')?.value || '';
-const blankItem = () => ({ desc: '', qty: '', unit: '', note: '', subs: blankSubs(), tests: blankTests(), cont: [], layers: [], img: { combo: null, front: null, back: null } });
-/* ช่องรูป: path = "img.combo" | "cont.0.2" | "layers.1.3" */
-function slotGet(it, path) { const [a, b, c] = path.split('.'); return a === 'img' ? it.img[b] : it[a][+b].imgs[+c]; }
-function slotSet(it, path, v) { const [a, b, c] = path.split('.'); if (a === 'img') it.img[b] = v; else it[a][+b].imgs[+c] = v; }
-function allSlots(it) {
-  const out = KINDS.map(([k]) => ['img.' + k, it.img[k]]);
-  ['cont', 'layers'].forEach(s => it[s].forEach((x, j) => x.imgs.forEach((p, k) => out.push([`${s}.${j}.${k}`, p]))));
+const blankItem = () => ({ desc: '', qty: '', unit: '', note: '', subs: blankSubs(), tests: blankTests(), img: { combo: null, front: null, back: null } });
+/* หีบห่อภายนอก + แพ็กเกจของกลาง เป็นข้อมูลระดับคดี (pack) ส่วนรายการของกลางอยู่ใน items */
+let pack = { cont: [], layers: [] };
+const scopeOf = el => { const it = el.closest('.item'); return it ? items[+it.dataset.i] : pack; };
+const rerenderFor = isItem => (isItem ? renderItems() : renderPack());
+/* ช่องรูป: path = "img.combo" (รายการ) | "cont.0.2" / "layers.1.3" (pack) */
+function slotGet(o, path) { const [a, b, c] = path.split('.'); return a === 'img' ? o.img[b] : o[a][+b].imgs[+c]; }
+function slotSet(o, path, v) { const [a, b, c] = path.split('.'); if (a === 'img') o.img[b] = v; else o[a][+b].imgs[+c] = v; }
+function allSlots(o) {
+  const out = o.img ? KINDS.map(([k]) => ['img.' + k, o.img[k]]) : [];
+  ['cont', 'layers'].forEach(s => (o[s] || []).forEach((x, j) => x.imgs.forEach((p, k) => out.push([`${s}.${j}.${k}`, p]))));
   return out;
+}
+function lazyLoad(o, again) {   // โหลดรูปเดิม (แก้ไขคดี) มาแสดงตัวอย่าง
+  allSlots(o).forEach(([, p]) => {
+    if (p && p.id && !p.preview && !p.loading) {
+      p.loading = true;
+      loadImage(p.id).then(src => { p.preview = src; again(); })
+        .catch(() => { p.preview = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#F4F4F4"/><text x="2" y="1.7" font-size=".3" text-anchor="middle" fill="#5C5C5C">โหลดรูปไม่ได้</text></svg>'); again(); });
+    }
+  });
 }
 function setPath(o, path, v) { const ks = path.split('.'); let t = o; for (let i = 0; i < ks.length - 1; i++) t = t[ks[i]]; t[ks[ks.length - 1]] = v; }
 function slotHtml(p, cap, path) {
@@ -543,12 +596,10 @@ function slotHtml(p, cap, path) {
     ${p ? `<button class="x" type="button" data-act="rmimg" data-img="${path}" aria-label="ลบ${esc(cap)}">✕</button>` : ''}</div>`;
 }
 const fld = (lbl, path, val, ph, cls, req) => `<div class="${cls || ''}"><label>${lbl}${req ? ' <span class="req">*</span>' : ''}</label><input type="text" data-p="${path}" value="${esc(val)}" placeholder="${esc(ph || '')}"></div>`;
-function contHtml(it) {
-  const on = new Set(it.cont.map(x => x.type));
-  return `<div class="sec">
-    <div class="sec-h">บรรจุใน <span class="hint" style="font-weight:400">เลือกได้หลายอย่าง แต่ละอย่างใส่รายละเอียดและรูปได้ 4 รูป</span></div>
-    <div class="opts">${CONT_TYPES.map(t => `<label class="opt"><input type="checkbox" data-cont="${esc(t)}" ${on.has(t) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div>
-    ${it.cont.map((x, j) => `<div class="pk">
+function contHtml(o) {
+  const on = new Set(o.cont.map(x => x.type));
+  return `<div class="opts">${CONT_TYPES.map(t => `<label class="opt"><input type="checkbox" data-cont="${esc(t)}" ${on.has(t) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div>
+    ${o.cont.map((x, j) => `<div class="pk">
       <div class="pk-h">${esc(x.type)}</div>
       <div class="pk-grid">
         ${x.type === 'อื่นๆ' ? fld('ระบุชนิด', `cont.${j}.other`, x.other, 'เช่น ถังพลาสติก', 'wall', true) : ''}
@@ -558,15 +609,12 @@ function contHtml(it) {
         ${fld('อักษร / สัญลักษณ์', `cont.${j}.mark`, x.mark, 'เช่น อักษรจีนสีแดง', 'wall')}
       </div>
       <div class="photos p4">${x.imgs.map((p, k) => slotHtml(p, 'รูป ' + (k + 1), `cont.${j}.${k}`)).join('')}</div>
-    </div>`).join('')}
-  </div>`;
+    </div>`).join('')}`;
 }
-function layersHtml(it) {
-  const n = it.layers.length;
-  return `<div class="sec">
-    <div class="sec-h">แพ็กเกจของกลาง <span class="hint" style="font-weight:400">เพิ่มได้ ${MAX_LAYERS} ชั้น แต่ละชั้นใส่รูปได้ 4 รูป</span></div>
-    ${n ? '' : '<p class="hint" style="margin:0">ยังไม่มีชั้น กด "+ เพิ่มชั้น" เพื่อบันทึกชั้นที่ 1</p>'}
-    ${it.layers.map((x, j) => `<div class="pk">
+function layersHtml(o) {
+  const n = o.layers.length;
+  return `${n ? '' : '<p class="hint" style="margin:0">ยังไม่มีชั้น กด "+ เพิ่มชั้นที่ 1" เพื่อเริ่มบันทึก</p>'}
+    ${o.layers.map((x, j) => `<div class="pk">
       <div class="pk-h">ชั้นที่ ${j + 1}<button class="rm" type="button" data-act="rmlayer" data-j="${j}">ลบชั้นนี้ ✕</button></div>
       <div class="pk-grid">
         <div><label>ของกลางบรรจุใน <span class="req">*</span></label><select data-p="layers.${j}.type" data-rr>
@@ -576,8 +624,13 @@ function layersHtml(it) {
       </div>
       <div class="photos p4">${x.imgs.map((p, k) => slotHtml(p, 'รูป ' + (k + 1), `layers.${j}.${k}`)).join('')}</div>
     </div>`).join('')}
-    <button class="btn sm" type="button" data-act="addlayer" ${n >= MAX_LAYERS ? 'disabled' : ''}>${n >= MAX_LAYERS ? 'ครบ 20 ชั้นแล้ว' : '+ เพิ่มชั้นที่ ' + (n + 1)}</button>
-  </div>`;
+    <button class="btn sm" type="button" data-act="addlayer" ${n >= MAX_LAYERS ? 'disabled' : ''}>${n >= MAX_LAYERS ? 'ครบ 20 ชั้นแล้ว' : '+ เพิ่มชั้นที่ ' + (n + 1)}</button>`;
+}
+function renderPack() {
+  $('#outer').innerHTML = contHtml(pack);
+  $('#layers').innerHTML = layersHtml(pack);
+  $('#layerCount').textContent = pack.layers.length;
+  lazyLoad(pack, renderPack);
 }
 function testsHtml(it) {
   const t = it.tests;
@@ -593,10 +646,13 @@ function testsHtml(it) {
     </div>
   </div>`;
 }
+const MODE_DATE = { 'ตรวจเก็บวัตถุพยาน': 'วันที่ทำการตรวจเก็บวัตถุพยาน', 'ตรวจพิสูจน์ยาเสพติด': 'วันที่รับของกลาง' };
 function modeHint() {
   const m = getMode();
   $('#modeHint').textContent = m === MODES[0] ? 'ตรวจเก็บวัตถุพยาน: ไม่ต้องกรอกสารเสพติดที่ตรวจพบ'
     : m === MODES[1] ? 'ตรวจพิสูจน์ยาเสพติด: กรอกการทดสอบเบื้องต้นและสารเสพติดที่ตรวจพบในแต่ละรายการ' : 'เลือกลักษณะงานก่อน ระบบจะแสดงช่องที่ต้องกรอกให้';
+  $('#modeDateBox').classList.toggle('hidden', !m);
+  if (m) $('#modeDateLbl').innerHTML = esc(MODE_DATE[m]) + ' <span class="req">*</span>';
 }
 function subRow(s, j) {
   const opt = v => `<option value="${v}" ${!s.custom && s.name === v ? 'selected' : ''}>${v}</option>`;
@@ -632,8 +688,6 @@ function renderItems() {
         <div><label>หน่วย</label><input type="text" list="dl-units" data-f="unit" value="${esc(it.unit)}" placeholder="เม็ด" autocomplete="off"></div>
       </div>
       <div class="photos">${KINDS.map(([k, cap]) => slotHtml(it.img[k], 'รูป' + cap, 'img.' + k)).join('')}</div>
-      ${contHtml(it)}
-      ${layersHtml(it)}
       ${getMode() === MODES[1] ? testsHtml(it) : ''}
       ${getMode() === MODES[0] ? '' : `<div class="subs">
         <div class="subs-h">สารเสพติดที่ตรวจพบ (%) <span class="hint" style="font-weight:400">สูงสุด ${MAX_SUBS} ชนิด</span><span class="subs-sum ${subSum(it) > 100 ? 'over' : ''}">${subSumTxt(it)}</span></div>
@@ -645,15 +699,9 @@ function renderItems() {
   $('#addItem').disabled = items.length >= MAX;
   $('#addHint').textContent = items.length >= MAX ? 'ครบ 20 รายการแล้ว' : HINT;
   modeHint();
-  items.forEach(it => allSlots(it).forEach(([, p]) => {
-    if (p && p.id && !p.preview && !p.loading) {
-      p.loading = true;
-      loadImage(p.id).then(src => { p.preview = src; renderItems(); })
-        .catch(() => { p.preview = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#F4F4F4"/><text x="2" y="1.7" font-size=".3" text-anchor="middle" fill="#5C5C5C">โหลดรูปไม่ได้</text></svg>'); renderItems(); });
-    }
-  }));
+  items.forEach(it => lazyLoad(it, renderItems));
 }
-$('#items').addEventListener('input', e => {
+function onInput(e) {
   const sf = e.target.dataset.sf;
   if (sf) {
     const idx = +e.target.closest('.item').dataset.i, it = items[idx], j = +e.target.closest('.sub').dataset.s, s = it.subs[j];
@@ -672,54 +720,58 @@ $('#items').addEventListener('input', e => {
   }
   const p = e.target.dataset.p;
   if (p) {
-    setPath(items[+e.target.closest('.item').dataset.i], p, e.target.value);
+    setPath(scopeOf(e.target), p, e.target.value);
     e.target.classList.remove('invalid'); setDirty();
-    if ('rr' in e.target.dataset) renderItems();
+    if ('rr' in e.target.dataset) rerenderFor(!!e.target.closest('.item'));
     return;
   }
   const f = e.target.dataset.f; if (!f) return;
   items[+e.target.closest('.item').dataset.i][f] = e.target.value; e.target.classList.remove('invalid'); setDirty();
-});
+}
 const hasPack = x => [x.other, x.qty, x.size, x.color, x.mark].some(v => String(v || '').trim()) || x.imgs.some(Boolean);
-$('#items').addEventListener('change', async e => {
+async function onChange(e) {
   const ct = e.target.dataset.cont;
-  if (ct) {   // บรรจุใน: ติ๊ก/เอาติ๊กออก (เรียงตามลำดับตัวเลือก)
-    const it = items[+e.target.closest('.item').dataset.i], j = it.cont.findIndex(x => x.type === ct);
-    if (e.target.checked && j < 0) it.cont.push(blankCont(ct));
+  if (ct) {   // หีบห่อภายนอก: ติ๊ก/เอาติ๊กออก (เรียงตามลำดับตัวเลือก)
+    const j = pack.cont.findIndex(x => x.type === ct);
+    if (e.target.checked && j < 0) pack.cont.push(blankCont(ct));
     else if (!e.target.checked && j >= 0) {
-      if (hasPack(it.cont[j]) && !confirm('เอา "' + ct + '" ออก? รายละเอียดและรูปของรายการนี้จะหายไป')) { e.target.checked = true; return; }
-      it.cont.splice(j, 1);
+      if (hasPack(pack.cont[j]) && !confirm('เอา "' + ct + '" ออก? รายละเอียดและรูปของรายการนี้จะหายไป')) { e.target.checked = true; return; }
+      pack.cont.splice(j, 1);
     }
-    it.cont.sort((a, b) => CONT_TYPES.indexOf(a.type) - CONT_TYPES.indexOf(b.type));
-    renderItems(); setDirty(); return;
+    pack.cont.sort((a, b) => CONT_TYPES.indexOf(a.type) - CONT_TYPES.indexOf(b.type));
+    renderPack(); setDirty(); return;
   }
   const path = e.target.dataset.img; if (!path || !e.target.files || !e.target.files.length) return;
-  const it = items[+e.target.closest('.item').dataset.i], file = e.target.files[0];
-  slotSet(it, path, { preview: null }); renderItems();
-  try { const data = await compress(file); slotSet(it, path, { preview: data, data }); }
-  catch (err) { slotSet(it, path, null); setMsg(err.message, true); }
-  renderItems(); setDirty();
-});
-$('#items').addEventListener('click', e => {
+  const isItem = !!e.target.closest('.item'), o = scopeOf(e.target), file = e.target.files[0];
+  slotSet(o, path, { preview: null }); rerenderFor(isItem);
+  try { const data = await compress(file); slotSet(o, path, { preview: data, data }); }
+  catch (err) { slotSet(o, path, null); setMsg(err.message, true); }
+  rerenderFor(isItem); setDirty();
+}
+function onClick(e) {
   const b = e.target.closest('button[data-act]'); if (!b) return;
-  const i = +b.closest('.item').dataset.i, act = b.dataset.act;
-  if (act === 'del') {
-    const it = items[i];
-    if ((it.desc || allSlots(it).some(([, p]) => p) || it.cont.length || it.layers.length) && !confirm('ลบรายการของกลางที่ ' + (i + 1) + ' ?')) return;
-    items.splice(i, 1);
-  } else if (act === 'up') [items[i - 1], items[i]] = [items[i], items[i - 1]];
-  else if (act === 'down') [items[i + 1], items[i]] = [items[i], items[i + 1]];
-  else if (act === 'rmimg') slotSet(items[i], b.dataset.img, null);
-  else if (act === 'addlayer') { if (items[i].layers.length < MAX_LAYERS) items[i].layers.push(blankLayer()); }
+  const act = b.dataset.act, isItem = !!b.closest('.item'), o = scopeOf(b), i = isItem ? +b.closest('.item').dataset.i : -1;
+  if (act === 'rmimg') slotSet(o, b.dataset.img, null);
+  else if (act === 'addlayer') { if (pack.layers.length < MAX_LAYERS) pack.layers.push(blankLayer()); }
   else if (act === 'rmlayer') {
-    const j = +b.dataset.j, x = items[i].layers[j];
+    const j = +b.dataset.j, x = pack.layers[j];
     if ((x.type || hasPack(x)) && !confirm('ลบชั้นที่ ' + (j + 1) + ' ?')) return;
-    items[i].layers.splice(j, 1);
+    pack.layers.splice(j, 1);
   }
+  else if (act === 'del') {
+    const it = items[i];
+    if ((it.desc || allSlots(it).some(([, p]) => p)) && !confirm('ลบรายการของกลางที่ ' + (i + 1) + ' ?')) return;
+    items.splice(i, 1);
+  }
+  else if (act === 'up') [items[i - 1], items[i]] = [items[i], items[i - 1]];
+  else if (act === 'down') [items[i + 1], items[i]] = [items[i], items[i + 1]];
   else if (act === 'addsub') { if (items[i].subs.length < MAX_SUBS) items[i].subs.push({ name: '', pct: '', custom: false }); }
   else if (act === 'rmsub') items[i].subs.splice(+b.closest('.sub').dataset.s, 1);
-  renderItems(); setDirty();
-});
+  else return;
+  rerenderFor(isItem); setDirty();
+  if (act === 'addlayer') { const s = $('#layers').querySelectorAll('select[data-rr]'); s[s.length - 1]?.focus(); }
+}
+['#outer', '#layers', '#items'].forEach(s => { $(s).addEventListener('input', onInput); $(s).addEventListener('change', onChange); $(s).addEventListener('click', onClick); });
 $('#addItem').onclick = () => {
   if (items.length >= MAX) return;
   const prev = items[items.length - 1], n = blankItem(); if (prev) n.unit = prev.unit;
@@ -735,10 +787,12 @@ function resetForm() {
   editId = null;
   setMode('');
   CASE_FIELDS.forEach(f => $('#f-' + f).value = '');
+  $('#f-mdate').value = '';
   fillStations('');
-  syncDate(); $('#f-date-btn').classList.remove('invalid');
+  syncDate(); $('#f-date-btn').classList.remove('invalid'); $('#f-mdate-btn').classList.remove('invalid');
   $('#f-province').value = 'เลย';
   items = [blankItem()];
+  pack = { cont: [], layers: [] }; renderPack();
   $('#formTitle').textContent = 'บันทึกคดีใหม่';
   $('#caseIdTag').textContent = 'รหัสคดีจะออกให้เมื่อบันทึก';
   $('#saveBtn').textContent = 'บันทึกคดี';
@@ -754,15 +808,17 @@ function validate() {
   if (!$('#f-date').value) bad($('#f-date-btn'));
   const mode = getMode();
   if (!mode) bad($('#f-mode'));
+  else if (!$('#f-mdate').value) bad($('#f-mdate-btn'));
+  const pq = p => document.querySelector(`#outer [data-p="${p}"], #layers [data-p="${p}"]`);
+  pack.cont.forEach((x, j) => { if (x.type === 'อื่นๆ' && !x.other.trim()) bad(pq(`cont.${j}.other`)); });
+  pack.layers.forEach((x, j) => {
+    if (!x.type) bad(pq(`layers.${j}.type`));
+    else if (x.type === 'อื่นๆ' && !x.other.trim()) bad(pq(`layers.${j}.other`));
+  });
   document.querySelectorAll('#items .item').forEach((el, i) => {
     const it = items[i], q$ = p => el.querySelector(`[data-p="${p}"]`);
     if (!it.desc.trim()) bad(el.querySelector('[data-f=desc]'));
     const q = it.qty; if (q !== '' && (isNaN(+q) || +q < 0)) bad(el.querySelector('[data-f=qty]'));
-    it.cont.forEach((x, j) => { if (x.type === 'อื่นๆ' && !x.other.trim()) bad(q$(`cont.${j}.other`)); });
-    it.layers.forEach((x, j) => {
-      if (!x.type) bad(q$(`layers.${j}.type`));
-      else if (x.type === 'อื่นๆ' && !x.other.trim()) bad(q$(`layers.${j}.other`));
-    });
     if (mode === MODES[1] && it.tests.otherResult.trim() && !it.tests.otherName.trim()) bad(q$('tests.otherName'));
     if (mode === MODES[0]) return;   // ตรวจเก็บวัตถุพยาน: ไม่มีส่วนสารเสพติด
     // สารเสพติด: แถวว่างทั้งแถวข้ามได้ · ต้องมีชื่อเมื่อใส่ % · % 0-100 · ห้ามซ้ำ · รวมไม่เกิน 100
@@ -786,23 +842,24 @@ $('#saveBtn').onclick = async () => {
   saving = true; $('#saveBtn').disabled = $('#resetBtn').disabled = true;
   try {
     const pending = [];
-    items.forEach((it, i) => allSlots(it).forEach(([path, p]) => { if (p && p.data && !p.id) pending.push([i, path, p]); }));
+    allSlots(pack).forEach(([path, p]) => { if (p && p.data && !p.id) pending.push(['หีบห่อ', path, p]); });
+    items.forEach((it, i) => allSlots(it).forEach(([path, p]) => { if (p && p.data && !p.id) pending.push([i + 1, path, p]); }));
     for (let n = 0; n < pending.length; n++) {
-      const [i, path, p] = pending[n];
+      const [tag, path, p] = pending[n];
       setMsg(`กำลังอัปโหลดรูป ${n + 1} / ${pending.length} …`);
-      const r = await api('bd_upload', { mime: 'image/jpeg', name: `ของกลาง_${Date.now()}_${i + 1}_${path.replace(/\./g, '-')}.jpg`, data: p.data.split(',')[1] });
+      const r = await api('bd_upload', { mime: 'image/jpeg', name: `ของกลาง_${Date.now()}_${tag}_${path.replace(/\./g, '-')}.jpg`, data: p.data.split(',')[1] });
       p.id = r.id; imgCache[r.id] = Promise.resolve(p.preview);
     }
     setMsg('กำลังบันทึกลงชีท …');
     const mode = getMode(), tr = v => String(v || '').trim(), ids = a => a.map(p => p?.id || '');
-    const c = { id: editId, mode }; CASE_FIELDS.forEach(f => c[f] = $('#f-' + f).value.trim());
+    const c = { id: editId, mode, modeDate: mode ? $('#f-mdate').value : '' }; CASE_FIELDS.forEach(f => c[f] = $('#f-' + f).value.trim());
+    const outer = pack.cont.map(x => ({ type: x.type === 'อื่นๆ' ? tr(x.other) : x.type, qty: tr(x.qty), size: tr(x.size), color: tr(x.color), mark: tr(x.mark), imgs: ids(x.imgs) }));
+    const layers = pack.layers.map(x => ({ type: x.type === 'อื่นๆ' ? tr(x.other) : x.type, qty: tr(x.qty), mark: tr(x.mark), imgs: ids(x.imgs) }));
     const payload = items.map(it => ({ desc: it.desc.trim(), qty: it.qty, unit: it.unit.trim(), note: it.note || '',
       subs: mode === MODES[0] ? [] : it.subs.filter(s => tr(s.name) && s.pct !== '').map(s => ({ name: tr(s.name), pct: +s.pct })),   // ไม่ใส่ % = ไม่บันทึกสารนั้น
       tests: mode === MODES[1] ? Object.fromEntries(Object.entries(it.tests).map(([k, v]) => [k, tr(v)])) : blankTests(),
-      cont: it.cont.map(x => ({ type: x.type === 'อื่นๆ' ? tr(x.other) : x.type, qty: tr(x.qty), size: tr(x.size), color: tr(x.color), mark: tr(x.mark), imgs: ids(x.imgs) })),
-      layers: it.layers.map(x => ({ type: x.type === 'อื่นๆ' ? tr(x.other) : x.type, qty: tr(x.qty), mark: tr(x.mark), imgs: ids(x.imgs) })),
       combo: it.img.combo?.id || '', front: it.img.front?.id || '', back: it.img.back?.id || '' }));
-    const r = await api('bd_save', { case: c, items: payload });
+    const r = await api('bd_save', { case: c, outer, layers, items: payload });
     toast((editId ? 'บันทึกการแก้ไขคดี ' : 'บันทึกคดี ') + r.id + ' แล้ว');
     resetForm(); listCache = null;
   } catch (err) {
@@ -837,11 +894,13 @@ $('#rows').addEventListener('keydown', e => { const tr = e.target.closest('tr[da
 let current = null;
 const thumbs = a => { const v = (a || []).filter(Boolean); return v.length ? `<div class="photos p4">${v.map(f => `<div class="ph-empty" data-img="${esc(f)}"><span class="spin"></span></div>`).join('')}</div>` : ''; };
 const facts = pairs => pairs.filter(([, v]) => String(v || '').trim()).map(([k, v]) => `${k} <b>${esc(v)}</b>`).join(' · ');
-function packView(it) {
+function testsView(it) {
   const t = it.tests || {}, tl = TESTS.map(([k, n]) => [n, t[k]]).concat([[t.otherName || 'อื่น', t.otherResult]]).filter(([, v]) => v);
-  return (tl.length ? `<div class="d-sec"><div class="d-sec-h">การทดสอบเบื้องต้น</div><div class="chips t">${tl.map(([n, v]) => `<span>${esc(n)}: <b>${esc(v)}</b></span>`).join('')}</div></div>` : '')
-    + ((it.cont || []).length ? `<div class="d-sec"><div class="d-sec-h">บรรจุใน</div>${it.cont.map(x => `<div class="d-pk"><strong>${esc(x.type)}</strong> <span class="hint">${facts([['จำนวน', x.qty], ['ขนาด', x.size], ['สี', x.color], ['อักษร/สัญลักษณ์', x.mark]])}</span>${thumbs(x.imgs)}</div>`).join('')}</div>` : '')
-    + ((it.layers || []).length ? `<div class="d-sec"><div class="d-sec-h">แพ็กเกจของกลาง</div>${it.layers.map((x, j) => `<div class="d-pk"><strong>ชั้นที่ ${j + 1}: ${esc(x.type)}</strong> <span class="hint">${facts([['ตัวอักษร/สัญลักษณ์', x.mark], ['จำนวน', x.qty]])}</span>${thumbs(x.imgs)}</div>`).join('')}</div>` : '');
+  return tl.length ? `<div class="d-sec"><div class="d-sec-h">การทดสอบเบื้องต้น</div><div class="chips t">${tl.map(([n, v]) => `<span>${esc(n)}: <b>${esc(v)}</b></span>`).join('')}</div></div>` : '';
+}
+function packView(d) {   // ระดับคดี: หีบห่อภายนอก → แพ็กเกจของกลาง
+  return ((d.outer || []).length ? `<div class="d-sec"><div class="d-sec-h">ลักษณะหีบห่อภายนอก</div>${d.outer.map(x => `<div class="d-pk"><strong>${esc(x.type)}</strong> <span class="hint">${facts([['จำนวน', x.qty], ['ขนาด', x.size], ['สี', x.color], ['อักษร/สัญลักษณ์', x.mark]])}</span>${thumbs(x.imgs)}</div>`).join('')}</div>` : '')
+    + ((d.layers || []).length ? `<div class="d-sec"><div class="d-sec-h">แพ็กเกจของกลาง</div>${d.layers.map((x, j) => `<div class="d-pk"><strong>ชั้นที่ ${j + 1}: ${esc(x.type)}</strong> <span class="hint">${facts([['ตัวอักษร/สัญลักษณ์', x.mark], ['จำนวน', x.qty]])}</span>${thumbs(x.imgs)}</div>`).join('')}</div>` : '');
 }
 async function openCase(id) {
   const dlg = $('#dlg');
@@ -854,14 +913,16 @@ async function openCase(id) {
     const c = current.case;
     $('#dlgBody').innerHTML = `
       <dl class="kv"><dt>สถานีตำรวจ</dt><dd>${esc(c.station)}</dd><dt>วันที่เกิดเหตุ</dt><dd>${esc(thDate(c.date))}</dd>
-        <dt>สถานที่เกิดเหตุ</dt><dd>${esc(place(c) || '—')}</dd><dt>ลักษณะงาน</dt><dd>${esc(c.mode || '—')}</dd>${c.note ? `<dt>หมายเหตุ</dt><dd>${esc(c.note)}</dd>` : ''}
+        <dt>สถานที่เกิดเหตุ</dt><dd>${esc(place(c) || '—')}</dd><dt>ลักษณะงาน</dt><dd>${esc(c.mode || '—')}</dd>${c.mode && c.modeDate ? `<dt>${esc(MODE_DATE[c.mode] || 'วันที่')}</dt><dd>${esc(thDate(c.modeDate))}</dd>` : ''}${c.note ? `<dt>หมายเหตุ</dt><dd>${esc(c.note)}</dd>` : ''}
         <dt>ของกลาง</dt><dd>${current.items.length} รายการ</dd></dl>
+      ${packView(current)}
+      ${(current.outer || []).length || (current.layers || []).length ? '<div class="d-sec-h" style="margin-top:18px">รายการของกลาง</div>' : ''}
       ${current.items.map(it => `<div class="d-item">
         <div class="item-h"><span class="item-no num">${esc(it.no)}</span><strong>${esc(it.desc)}</strong></div>
         <div class="hint">จำนวน <b class="num" style="color:var(--ink)">${it.qty === '' || it.qty == null ? '—' : esc(Number(it.qty).toLocaleString('en-US'))}</b> ${esc(it.unit)}</div>
         ${(it.subs || []).length ? `<div class="chips">${it.subs.map(s => `<span>${esc(s.name)}${s.pct == null || s.pct === '' ? '' : `<b>${esc(s.pct)}%</b>`}</span>`).join('')}</div>` : ''}
         <div class="photos">${KINDS.map(([k, cap]) => `<div><div class="cap hint">รูป${cap}</div>${it[k] ? `<div class="ph-empty" data-img="${esc(it[k])}"><span class="spin"></span></div>` : '<div class="ph-empty">ไม่มีรูป</div>'}</div>`).join('')}</div>
-        ${packView(it)}
+        ${testsView(it)}
       </div>`).join('')}`;
     $('#dlgEdit').disabled = false;
     $('#dlgBody').querySelectorAll('[data-img]').forEach(async el => {
@@ -882,15 +943,22 @@ function startEdit(data) {
   fillStations(String(c.station || '').trim());
   const okDate = /^\d{4}-\d{2}-\d{2}$/.test(c.date);
   if (!okDate) $('#f-date').value = '';
-  syncDate(); $('#f-date-btn').classList.remove('invalid');
+  $('#f-mdate').value = /^\d{4}-\d{2}-\d{2}$/.test(c.modeDate || '') ? c.modeDate : '';
+  syncDate(); $('#f-date-btn').classList.remove('invalid'); $('#f-mdate-btn').classList.remove('invalid');
   items = data.items.map(it => ({ desc: String(it.desc ?? ''), qty: it.qty === '' || it.qty == null ? '' : String(it.qty), unit: String(it.unit ?? ''), note: String(it.note ?? ''),
     subs: (it.subs || []).map(s => ({ name: String(s.name), pct: s.pct == null ? '' : String(s.pct), custom: !SUB_ALL.includes(String(s.name)) })),
     tests: Object.assign(blankTests(), it.tests || {}),
-    cont: (it.cont || []).map(x => { const std = CONT_TYPES.includes(x.type);
-      return { type: std ? x.type : 'อื่นๆ', other: std ? '' : String(x.type || ''), qty: String(x.qty || ''), size: String(x.size || ''), color: String(x.color || ''), mark: String(x.mark || ''), imgs: imgsIn(x.imgs) }; }),
-    layers: (it.layers || []).map(x => { const std = !x.type || LAYER_TYPES.includes(x.type);
-      return { type: std ? String(x.type || '') : 'อื่นๆ', other: std ? '' : String(x.type), qty: String(x.qty || ''), mark: String(x.mark || ''), imgs: imgsIn(x.imgs) }; }),
     img: Object.fromEntries(KINDS.map(([k]) => [k, it[k] ? { id: it[k], preview: null } : null])) }));
+  pack = {
+    cont: (data.outer || []).map(x => { const std = CONT_TYPES.includes(x.type);
+      return { type: std ? x.type : 'อื่นๆ', other: std ? '' : String(x.type || ''), qty: String(x.qty || ''), size: String(x.size || ''), color: String(x.color || ''), mark: String(x.mark || ''), imgs: imgsIn(x.imgs) }; }),
+    layers: (data.layers || []).map(x => { const std = !x.type || LAYER_TYPES.includes(x.type);
+      return { type: std ? String(x.type || '') : 'อื่นๆ', other: std ? '' : String(x.type), qty: String(x.qty || ''), mark: String(x.mark || ''), imgs: imgsIn(x.imgs) }; })
+  };
+  // หีบห่อภายนอกที่ระบุเอง ("อื่นๆ") มีได้ช่องเดียว ถ้าข้อมูลเดิมมีหลายชนิดนอกรายการ ให้รวมไว้ในช่องอื่นๆ
+  const others = pack.cont.filter(x => x.type === 'อื่นๆ');
+  if (others.length > 1) { others[0].other = others.map(x => x.other).join(', '); pack.cont = pack.cont.filter(x => x.type !== 'อื่นๆ' || x === others[0]); }
+  renderPack();
   setMode(MODES.includes(c.mode) ? c.mode : '');
   if (!items.length) items = [blankItem()];
   $('#formTitle').innerHTML = 'แก้ไขคดี ' + esc(c.id) + '<span class="mode-tag">โหมดแก้ไข</span>';
