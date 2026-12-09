@@ -161,6 +161,14 @@ dl.kv dd{margin:0}
 .ph img{cursor:zoom-in}
 .ph .no-ph{display:flex;align-items:center;justify-content:center;background:var(--mist);color:var(--grey);font-size:13px}
 .ph .cap{font-size:12px;color:var(--graphite);margin-bottom:4px}
+.ph.ph4{grid-template-columns:repeat(4,1fr);margin-top:8px}
+@media (max-width:640px){.ph.ph4{grid-template-columns:1fr 1fr}}
+.d-sec{margin-top:12px}
+.d-sec-h{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--graphite);margin-bottom:4px}
+.d-pk{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.d-pk .f{color:var(--graphite)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchips span{border:1px solid var(--line2);padding:3px 10px;font-size:13px}
 .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
 .lightbox img{max-width:96vw;max-height:94vh}
 
@@ -758,6 +766,16 @@ async function bdApi(action, extra) {
   return res.data;
 }
 const loadImg = id => (imgCache[id] = imgCache[id] || bdApi('bd_image', { id }).then(r => `data:${r.mime};base64,${r.data}`));
+/* บรรจุใน · แพ็กเกจของกลาง · การทดสอบเบื้องต้น */
+function bdPackView(it) {
+  const th = a => { const v = (a || []).filter(Boolean); return v.length ? `<div class="ph ph4">${v.map(f => `<div class="no-ph" data-img="${esc(f)}">กำลังโหลดรูป…</div>`).join('')}</div>` : ''; };
+  const facts = p => p.filter(([, v]) => String(v || '').trim()).map(([k, v]) => `${k} <b>${esc(v)}</b>`).join(' · ');
+  const t = it.tests || {};
+  const tl = [['Marquis', t.marquis], ["Simon's", t.simon], ['Mandelin', t.mandelin], [t.otherName || 'อื่น', t.otherResult]].filter(([, v]) => v);
+  return (tl.length ? `<div class="d-sec"><div class="d-sec-h">การทดสอบเบื้องต้น</div><div class="tchips">${tl.map(([n, v]) => `<span>${esc(n)}: <b>${esc(v)}</b></span>`).join('')}</div></div>` : '')
+    + ((it.cont || []).length ? `<div class="d-sec"><div class="d-sec-h">บรรจุใน</div>${it.cont.map(x => `<div class="d-pk"><b>${esc(x.type)}</b> <span class="f">${facts([['จำนวน', x.qty], ['ขนาด', x.size], ['สี', x.color], ['อักษร/สัญลักษณ์', x.mark]])}</span>${th(x.imgs)}</div>`).join('')}</div>` : '')
+    + ((it.layers || []).length ? `<div class="d-sec"><div class="d-sec-h">แพ็กเกจของกลาง</div>${it.layers.map((x, j) => `<div class="d-pk"><b>ชั้นที่ ${j + 1}: ${esc(x.type)}</b> <span class="f">${facts([['ตัวอักษร/สัญลักษณ์', x.mark], ['จำนวน', x.qty]])}</span>${th(x.imgs)}</div>`).join('')}</div>` : '');
+}
 async function openDrugCase(id) {
   const dlg = $('#dlg');
   $('#dlgTitle').textContent = 'คดี ' + id;
@@ -770,11 +788,12 @@ async function openDrugCase(id) {
     if (DEMO) { c = DATA.drugs.cases.find(x => x.id === id); items = DATA.drugs.items.filter(x => x.id === id).map(x => ({ ...x, combo: '', front: '', back: '' })); }
     else { const r = await bdApi('bd_get', { id }); c = r.case; items = r.items; }
     const K = [['combo', 'หน้าหลังรวม'], ['front', 'ด้านหน้า'], ['back', 'ด้านหลัง']];
-    $('#dlgBody').innerHTML = `<dl class="kv th"><dt>สถานีตำรวจ</dt><dd>${esc(c.station)}</dd><dt>วันที่เกิดเหตุ</dt><dd>${esc(thDate(c.date))}</dd><dt>สถานที่เกิดเหตุ</dt><dd>${esc(bdPlace(c) || '—')}</dd>${c.note ? `<dt>หมายเหตุ</dt><dd>${esc(c.note)}</dd>` : ''}<dt>ของกลาง</dt><dd>${items.length} รายการ</dd></dl>` +
+    $('#dlgBody').innerHTML = `<dl class="kv th"><dt>สถานีตำรวจ</dt><dd>${esc(c.station)}</dd><dt>วันที่เกิดเหตุ</dt><dd>${esc(thDate(c.date))}</dd><dt>สถานที่เกิดเหตุ</dt><dd>${esc(bdPlace(c) || '—')}</dd>${c.mode ? `<dt>ลักษณะงาน</dt><dd>${esc(c.mode)}</dd>` : ''}${c.note ? `<dt>หมายเหตุ</dt><dd>${esc(c.note)}</dd>` : ''}<dt>ของกลาง</dt><dd>${items.length} รายการ</dd></dl>` +
       items.map(it => `<div class="d-item th"><div class="hdr"><span class="no">${esc(it.no)}</span><strong>${esc(it.desc)}</strong></div>
         <div style="font-size:14px;color:var(--graphite)">จำนวน <b class="num" style="color:var(--ink)">${it.qty === '' || it.qty == null ? '—' : fmt(it.qty)}</b> ${esc(it.unit)}${it.note ? ' · ' + esc(it.note) : ''}</div>
         ${(it.subs || []).length ? `<div class="schips">${it.subs.map(s => `<span>${esc(s.name)}${s.pct == null || s.pct === '' ? '' : `<b class="num">${esc(s.pct)}%</b>`}</span>`).join('')}</div>` : ''}
-        <div class="ph">${K.map(([k, cap]) => `<div><div class="cap">รูป${cap}</div>${it[k] ? `<div class="no-ph" data-img="${esc(it[k])}">กำลังโหลดรูป…</div>` : '<div class="no-ph">ไม่มีรูป</div>'}</div>`).join('')}</div></div>`).join('');
+        <div class="ph">${K.map(([k, cap]) => `<div><div class="cap">รูป${cap}</div>${it[k] ? `<div class="no-ph" data-img="${esc(it[k])}">กำลังโหลดรูป…</div>` : '<div class="no-ph">ไม่มีรูป</div>'}</div>`).join('')}</div>
+        ${bdPackView(it)}</div>`).join('');
     $$('#dlgBody [data-img]').forEach(async el => {
       try { const src = await loadImg(el.dataset.img); const im = new Image(); im.src = src; im.alt = 'รูปของกลาง'; im.onclick = () => { const lb = document.createElement('div'); lb.className = 'lightbox'; lb.innerHTML = '<img alt="">'; lb.firstChild.src = src; lb.onclick = () => lb.remove(); document.body.appendChild(lb); }; el.replaceWith(im); }
       catch (e) { el.textContent = 'โหลดรูปไม่ได้'; }
