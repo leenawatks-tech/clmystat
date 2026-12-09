@@ -127,6 +127,37 @@ table.hm td.tot{font-weight:700}
 .tbar h2{margin:0;font-size:18px;font-weight:600}
 .flush{padding:0}
 
+a.navbtn{text-decoration:none;color:var(--orange)}
+a.navbtn:hover{color:#fff}
+.ulist{display:flex;flex-direction:column}
+.ulist div{display:grid;grid-template-columns:1fr auto 90px;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.ulist div:last-child{border-bottom:0}
+.ulist b{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.ulist small{color:var(--graphite);font-size:13px;text-align:right}
+table.click tbody tr{cursor:pointer}
+table.click tbody tr:hover{background:#FFF4EF}
+.id{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- dialog ---------- */
+dialog#dlg{border:0;padding:0;width:min(920px,96vw);max-height:92vh;border-radius:2px;box-shadow:inset 0 3px 0 var(--orange)}
+dialog#dlg::backdrop{background:rgba(20,20,20,.6)}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:18px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.dlg-h h2{margin:0 auto 0 0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.dlg-b{padding:20px 24px}
+dl.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;margin:0 0 20px;font-size:15px}
+dl.kv dt{color:var(--graphite)}
+dl.kv dd{margin:0}
+.d-item{border:1px solid var(--line);border-left:3px solid var(--ink);padding:16px;margin-bottom:12px}
+.d-item .hdr{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+.d-item .no{background:var(--ink);color:#fff;font-weight:700;padding:2px 9px;font-size:13px}
+.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.ph img,.ph .no-ph{width:100%;aspect-ratio:4/3;object-fit:contain;background:#141414}
+.ph img{cursor:zoom-in}
+.ph .no-ph{display:flex;align-items:center;justify-content:center;background:var(--mist);color:var(--grey);font-size:13px}
+.ph .cap{font-size:12px;color:var(--graphite);margin-bottom:4px}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+.lightbox img{max-width:96vw;max-height:94vh}
+
 /* ---------- login ---------- */
 .login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .login .art{background:var(--ink);color:#fff;position:relative;overflow:hidden;padding:56px;display:flex;flex-direction:column;justify-content:flex-end}
@@ -191,6 +222,9 @@ table.hm td.tot{font-weight:700}
     <p class="navlbl">แหล่งข้อมูล</p>
     <button class="navbtn" data-view="vys">วยส. · คดีและของกลาง</button>
     <button class="navbtn" data-view="inv">Investigation stat</button>
+    <button class="navbtn" data-view="drug">ยาเสพติดรายใหญ่</button>
+    <p class="navlbl">บันทึกข้อมูล</p>
+    <a class="navbtn" href="entry.html" data-entry>+ บันทึกคดียาเสพติดรายใหญ่</a>
     <div class="foot">
       <span id="syncAt">—</span>
       <button id="refresh" type="button">ดึงข้อมูลใหม่</button>
@@ -286,9 +320,46 @@ table.hm td.tot{font-weight:700}
         <div class="tbox"><table class="hm" id="invHeat"></table></div>
       </div>
     </section>
+
+    <!-- ===== DRUG ===== -->
+    <section id="v-drug" class="view hidden">
+      <header class="top">
+        <div><p class="eb">Source · ชีทข้อมูลยาเสพติดรายใหญ่</p><h1>รายงานยาเสพติดรายใหญ่</h1></div>
+        <div class="ctrls">
+          <select class="sel" id="drugMonth" aria-label="เลือกเดือน"></select>
+          <select class="sel" id="drugSt" aria-label="เลือก สภ."></select>
+          <a class="btn primary" href="entry.html" data-entry style="display:inline-flex;align-items:center;text-decoration:none">+ บันทึกคดีใหม่</a>
+        </div>
+      </header>
+      <div id="drugErr" class="err th hidden"></div>
+      <div class="kpis" id="drugKpis"></div>
+      <div class="grid2">
+        <div class="card"><h2>คดีแยกตาม สภ.</h2><div id="drugBySt"></div></div>
+        <div class="card"><h2>คดีแยกตามอำเภอที่เกิดเหตุ</h2><div id="drugByDist"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>จำนวนคดีรายเดือน (ตามวันที่เกิดเหตุ)</h2><div id="drugMonthly"></div></div>
+        <div class="card"><h2>ปริมาณของกลางแยกตามหน่วย</h2><div id="drugUnits"></div></div>
+      </div>
+      <div class="card wide"><h2>ลักษณะของกลางที่พบบ่อย</h2><div id="drugDesc"></div></div>
+      <div class="card flush">
+        <div class="tbar"><h2 id="drugTblTitle">รายการคดี</h2>
+          <input class="inp" id="drugSearch" type="search" placeholder="ค้นหา รหัสคดี / สภ. / ตำบล / ของกลาง" aria-label="ค้นหาคดียาเสพติด" style="min-width:260px"></div>
+        <div class="tbox"><table class="t click" id="drugTbl"></table></div>
+      </div>
+    </section>
   </main>
 </div>
 <div class="tip hidden" id="tip"></div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dlg-h">
+    <h2 id="dlgTitle">คดี</h2>
+    <a class="btn dark" id="dlgEdit" href="entry.html" data-entry style="display:inline-flex;align-items:center;text-decoration:none">แก้ไข</a>
+    <button class="btn" id="dlgClose" type="button" style="background:var(--mist)">ปิด ✕</button>
+  </div>
+  <div class="dlg-b" id="dlgBody"></div>
+</dialog>
 
 <script>
 /* ===================== ตั้งค่า ===================== */
@@ -370,7 +441,7 @@ function kpis(el, items) {
 
 /* ===================== data ===================== */
 let DATA = null, DEMO = !CLMS_API;
-const S = { view: 'web', webR: 7, webSite: 'all', vysMode: 'merged', vysMonth: 'all', vysQ: '', invMonth: 'all', invMode: 'all', invSt: 'all' };
+const S = { view: 'web', webR: 7, webSite: 'all', vysMode: 'merged', vysMonth: 'all', vysQ: '', invMonth: 'all', invMode: 'all', invSt: 'all', drugMonth: 'all', drugSt: 'all', drugQ: '' };
 
 async function api(body) {
   const r = await fetch(CLMS_API, { method: 'POST', body: JSON.stringify(body), credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
@@ -431,7 +502,18 @@ function demoData() {
     const d = new Date(now); d.setDate(now.getDate() - Math.floor(rnd() * 120));
     inv.push({ date: ymd(d), mode: ty === 6 ? 'ตรวจเก็บในที่ตั้ง' : 'ออกตรวจสถานที่เกิดเหตุ', type: TY[ty], st: rnd() < .35 ? ST[0] : pick(ST), place: pick(PLC) });
   }
-  return { ok: true, at: `${ymd(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`, vys, inv, hits };
+  const DD = [['วัตถุเม็ดกลมแบนสีแดง ด้านหนึ่งปรากฏอักษร WY อีกด้านผิวเรียบ', 'เม็ด', 4000, 60000], ['วัตถุเม็ดกลมแบนสีเขียว ด้านหนึ่งปรากฏอักษร A อีกด้าน Y1', 'เม็ด', 100, 5000],
+    ['ผลึกใสคล้ายเกล็ดน้ำแข็ง (ไอซ์) บรรจุถุงชา', 'กรัม', 900, 21000], ['ผงสีขาวขุ่น (เฮโรอีน)', 'กรัม', 300, 4000], ['กัญชาแห้งอัดแท่ง', 'กิโลกรัม', 2, 40]];
+  const DIST = { 'สภ.เมืองเลย': 'เมืองเลย', 'สภ.วังสะพุง': 'วังสะพุง', 'สภ.เชียงคาน': 'เชียงคาน', 'สภ.ด่านซ้าย': 'ด่านซ้าย', 'สภ.ภูเรือ': 'ภูเรือ', 'สภ.นาด้วง': 'นาด้วง', 'สภ.ท่าลี่': 'ท่าลี่', 'สภ.ภูกระดึง': 'ภูกระดึง' };
+  const dc = [], di = [];
+  for (let i = 0; i < 34; i++) {
+    const st = rnd() < .3 ? 'สภ.เชียงคาน' : pick(ST), d = new Date(now); d.setDate(now.getDate() - Math.floor(rnd() * 330));
+    const id = 'C' + String(i + 1).padStart(4, '0');
+    dc.push({ no: i + 1, id, station: st, date: ymd(d), village: 'บ้านตัวอย่าง ' + (i + 1), subdistrict: 'ตัวอย่าง', district: DIST[st], province: 'เลย', note: '' });
+    const n = 1 + Math.floor(rnd() * 3);
+    for (let k = 0; k < n; k++) { const x = pick(DD); di.push({ id, no: k + 1, desc: x[0], unit: x[1], qty: Math.round(x[2] + rnd() * (x[3] - x[2])), img: '' }); }
+  }
+  return { ok: true, at: `${ymd(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`, vys, inv, hits, drugs: { cases: dc, items: di } };
 }
 
 /* ===================== WEB VIEW ===================== */
@@ -588,6 +670,89 @@ function renderInv() {
   $('#invHeat').innerHTML = grid.length ? `<thead><tr><th scope="col" style="text-align:left">สภ.</th>${cols.map(c => `<th scope="col">${esc(c)}</th>`).join('')}<th scope="col">รวม</th></tr></thead><tbody>${grid.map(g => `<tr><th scope="row">${esc(g.s)}</th>${g.v.map((v, i) => `<td style="background:${shade(v)};${v === 0 ? 'color:#A3A3A3;border:1px solid #F0F0F0' : ''}" data-tip="${esc(g.s)} · ${esc(cols[i])} · ${v} คดี">${v}</td>`).join('')}<td class="tot">${g.tot}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="empty">ยังไม่มีข้อมูล</td></tr></tbody>';
 }
 
+/* ===================== DRUG VIEW ===================== */
+const isoD = s => /^\d{4}-\d{2}-\d{2}/.test(s || '');
+const bdPlace = c => [c.village, c.subdistrict && 'ต.' + c.subdistrict, c.district && 'อ.' + c.district, c.province && 'จ.' + c.province].filter(Boolean).join(' ');
+const shortDesc = s => { s = norm(s); return s.length > 46 ? s.slice(0, 45) + '…' : s; };
+function renderDrug() {
+  const D = DATA.drugs || { cases: [], items: [] };
+  $('#drugErr').classList.toggle('hidden', !D.error);
+  if (D.error) $('#drugErr').textContent = 'อ่านชีทยาเสพติดรายใหญ่ไม่สำเร็จ: ' + D.error;
+  const all = D.cases || [], itemsAll = D.items || [];
+  const months = Array.from(new Set(all.filter(c => isoD(c.date)).map(c => c.date.slice(0, 7)))).sort().reverse();
+  const ms = $('#drugMonth'), mo = '<option value="all">ทุกเดือน</option>' + months.map(m => `<option value="${m}">${thMonth(m)}</option>`).join('');
+  if (ms.innerHTML !== mo) ms.innerHTML = mo; ms.value = months.includes(S.drugMonth) ? S.drugMonth : 'all';
+  const sts = Array.from(new Set(all.map(c => norm(c.station)).filter(Boolean))).sort();
+  const ss = $('#drugSt'), so = '<option value="all">ทุก สภ.</option>' + sts.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if (ss.innerHTML !== so) ss.innerHTML = so; ss.value = sts.includes(S.drugSt) ? S.drugSt : 'all';
+  const cases = all.filter(c => (ms.value === 'all' || (isoD(c.date) && c.date.slice(0, 7) === ms.value)) && (ss.value === 'all' || norm(c.station) === ss.value));
+  const ids = new Set(cases.map(c => c.id));
+  const items = itemsAll.filter(x => ids.has(x.id));
+  const byId = new Map(); items.forEach(x => { if (!byId.has(x.id)) byId.set(x.id, []); byId.get(x.id).push(x); });
+  const sumU = u => items.filter(x => norm(x.unit) === u && x.qty != null).reduce((s, x) => s + Number(x.qty || 0), 0);
+  const kg = sumU('กิโลกรัม') + sumU('กรัม') / 1000;
+  kpis($('#drugKpis'), [
+    { l: 'คดียาเสพติดรายใหญ่', v: fmt(cases.length), d: `${new Set(cases.map(c => norm(c.station))).size} สภ.` },
+    { l: 'รายการของกลาง', v: fmt(items.length), d: `เฉลี่ย ${(items.length / (cases.length || 1)).toFixed(1)} รายการต่อคดี` },
+    { l: 'ยาเม็ดรวม', v: fmt(sumU('เม็ด')), d: 'หน่วย เม็ด' },
+    { l: 'น้ำหนักรวม', v: kg >= 1 ? kg.toLocaleString('en-US', { maximumFractionDigits: 2 }) : fmt(Math.round(kg * 1000)), d: kg >= 1 ? 'กิโลกรัม (รวมหน่วย กรัม)' : 'กรัม' }
+  ]);
+  hbars($('#drugBySt'), sortMap(countBy(cases, c => norm(c.station) || '(ไม่ระบุ)')), null, ' คดี');
+  hbars($('#drugByDist'), sortMap(countBy(cases, c => norm(c.district) ? 'อ.' + norm(c.district) : '(ไม่ระบุ)')), 'var(--navy)', ' คดี');
+  const now = new Date(), mm = [];
+  for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); mm.push(`${d.getFullYear()}-${pad(d.getMonth() + 1)}`); }
+  const base = all.filter(c => ss.value === 'all' || norm(c.station) === ss.value);
+  const mc = mm.map(m => base.filter(c => isoD(c.date) && c.date.slice(0, 7) === m).length);
+  colBars($('#drugMonthly'), mc, null, i => `${thMonth(mm[i])} · ${fmt(mc[i])} คดี`, [TH_M[+mm[0].slice(5) - 1], TH_M[+mm[4].slice(5) - 1], TH_M[+mm[8].slice(5) - 1], TH_M[+mm[11].slice(5) - 1]]);
+  const units = new Map(); items.forEach(x => { const u = norm(x.unit) || '(ไม่ระบุหน่วย)'; units.set(u, (units.get(u) || 0) + (x.qty == null ? 0 : Number(x.qty) || 0)); });
+  const uRows = Array.from(units, ([k, v]) => ({ k, v })).sort((a, b) => b.v - a.v);
+  // หน่วยต่างกันเทียบกันไม่ได้ จึงแสดงเป็นรายการตัวเลข
+  const uCnt = countBy(items, x => norm(x.unit) || '(ไม่ระบุหน่วย)');
+  $('#drugUnits').innerHTML = uRows.length ? '<div class="ulist">' + uRows.map(r => `<div><span class="th">${esc(r.k)}</span><b class="num">${fmt(r.v)}</b><small class="th">${fmt(uCnt.get(r.k))} รายการ</small></div>`).join('') + '</div>' : '<div class="empty th">ยังไม่มีข้อมูล</div>';
+  hbars($('#drugDesc'), sortMap(countBy(items, x => shortDesc(x.desc) || '(ไม่ระบุ)')).slice(0, 8), null, ' รายการ');
+  // ตาราง
+  const q = norm(S.drugQ).toLowerCase();
+  const list = cases.filter(c => !q || [c.id, c.station, c.village, c.subdistrict, c.district, ...(byId.get(c.id) || []).map(x => x.desc)].some(v => norm(v).toLowerCase().includes(q)))
+    .slice().sort((a, b) => (String(b.date) > String(a.date) ? 1 : -1));
+  $('#drugTblTitle').textContent = `รายการคดี (${fmt(list.length)})`;
+  $('#drugTbl').innerHTML = `<thead><tr><th style="width:10%">รหัสคดี</th><th style="width:12%">วันที่เกิดเหตุ</th><th style="width:14%">สภ.</th><th style="width:26%">ที่เกิดเหตุ</th><th style="width:30%">ของกลาง</th><th class="r" style="width:8%">รายการ</th></tr></thead><tbody>${list.length ? list.map(c => {
+    const its = byId.get(c.id) || [];
+    const sum = its.slice(0, 2).map(x => `${esc(shortDesc(x.desc))}${x.qty != null ? ` <b class="num">${fmt(x.qty)}</b> ${esc(x.unit)}` : ''}`).join('<br>') + (its.length > 2 ? `<br><span style="color:var(--graphite)">และอีก ${its.length - 2} รายการ</span>` : '');
+    return `<tr data-id="${esc(c.id)}" tabindex="0"><th class="id">${esc(c.id)}</th><td class="num">${esc(thDate(c.date))}</td><td>${esc(c.station)}</td><td>${esc(bdPlace(c))}</td><td>${sum || '—'}</td><td class="r num">${its.length}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="empty">ไม่พบรายการ</td></tr>'}</tbody>`;
+}
+
+/* ---------- รายละเอียดคดี + รูป ---------- */
+const imgCache = {};
+async function bdApi(action, extra) {
+  const res = await api(Object.assign({ action, pass: sessionStorage.getItem('clms_pass') || PASS }, extra));
+  if (!res.ok) throw new Error(res.error || 'ไม่สำเร็จ');
+  return res.data;
+}
+const loadImg = id => (imgCache[id] = imgCache[id] || bdApi('bd_image', { id }).then(r => `data:${r.mime};base64,${r.data}`));
+async function openDrugCase(id) {
+  const dlg = $('#dlg');
+  $('#dlgTitle').textContent = 'คดี ' + id;
+  $('#dlgEdit').href = 'entry.html#edit=' + encodeURIComponent(id);
+  $('#dlgEdit').classList.toggle('hidden', DEMO);
+  $('#dlgBody').innerHTML = '<div class="empty th">กำลังโหลด…</div>';
+  if (!dlg.open) dlg.showModal();
+  try {
+    let c, items;
+    if (DEMO) { c = DATA.drugs.cases.find(x => x.id === id); items = DATA.drugs.items.filter(x => x.id === id).map(x => ({ ...x, combo: '', front: '', back: '' })); }
+    else { const r = await bdApi('bd_get', { id }); c = r.case; items = r.items; }
+    const K = [['combo', 'หน้าหลังรวม'], ['front', 'ด้านหน้า'], ['back', 'ด้านหลัง']];
+    $('#dlgBody').innerHTML = `<dl class="kv th"><dt>สถานีตำรวจ</dt><dd>${esc(c.station)}</dd><dt>วันที่เกิดเหตุ</dt><dd>${esc(thDate(c.date))}</dd><dt>สถานที่เกิดเหตุ</dt><dd>${esc(bdPlace(c) || '—')}</dd>${c.note ? `<dt>หมายเหตุ</dt><dd>${esc(c.note)}</dd>` : ''}<dt>ของกลาง</dt><dd>${items.length} รายการ</dd></dl>` +
+      items.map(it => `<div class="d-item th"><div class="hdr"><span class="no">${esc(it.no)}</span><strong>${esc(it.desc)}</strong></div>
+        <div style="font-size:14px;color:var(--graphite)">จำนวน <b class="num" style="color:var(--ink)">${it.qty === '' || it.qty == null ? '—' : fmt(it.qty)}</b> ${esc(it.unit)}${it.note ? ' · ' + esc(it.note) : ''}</div>
+        <div class="ph">${K.map(([k, cap]) => `<div><div class="cap">รูป${cap}</div>${it[k] ? `<div class="no-ph" data-img="${esc(it[k])}">กำลังโหลดรูป…</div>` : '<div class="no-ph">ไม่มีรูป</div>'}</div>`).join('')}</div></div>`).join('');
+    $$('#dlgBody [data-img]').forEach(async el => {
+      try { const src = await loadImg(el.dataset.img); const im = new Image(); im.src = src; im.alt = 'รูปของกลาง'; im.onclick = () => { const lb = document.createElement('div'); lb.className = 'lightbox'; lb.innerHTML = '<img alt="">'; lb.firstChild.src = src; lb.onclick = () => lb.remove(); document.body.appendChild(lb); }; el.replaceWith(im); }
+      catch (e) { el.textContent = 'โหลดรูปไม่ได้'; }
+    });
+  } catch (e) { $('#dlgBody').innerHTML = `<div class="err th">โหลดไม่สำเร็จ: ${esc(e.message)}</div>`; }
+}
+
 /* ===================== shell ===================== */
 function render() {
   if (!DATA) return;
@@ -596,12 +761,12 @@ function render() {
   $('#syncAt').textContent ='ซิงก์ล่าสุด ' + thDate(DATA.at) + ' ' + String(DATA.at || '').slice(11, 16);
   $$('.navbtn').forEach(b => b.classList.toggle('on', b.dataset.view === S.view));
   $$('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'v-' + S.view));
-  ({ web: renderWeb, vys: renderVys, inv: renderInv })[S.view]();
+  ({ web: renderWeb, vys: renderVys, inv: renderInv, drug: renderDrug })[S.view]();
 }
 function setView(v) { S.view = v; if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); render(); window.scrollTo(0, 0); }
 
 function bind() {
-  $$('.navbtn').forEach(b => b.onclick = () => setView(b.dataset.view));
+  $$('.navbtn[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
   $$('#webRange button').forEach(b => b.onclick = () => { S.webR = +b.dataset.r; $$('#webRange button').forEach(x => x.classList.toggle('on', x === b)); render(); });
   $('#webSite').onchange = e => { S.webSite = e.target.value; render(); };
   $$('#vysMode button').forEach(b => b.onclick = () => { S.vysMode = b.dataset.m; $$('#vysMode button').forEach(x => x.classList.toggle('on', x === b)); render(); });
@@ -610,8 +775,17 @@ function bind() {
   $('#invMonth').onchange = e => { S.invMonth = e.target.value; render(); };
   $('#invMode').onchange = e => { S.invMode = e.target.value; render(); };
   $('#invChips').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; S.invSt = b.dataset.st; render(); };
+  $('#drugMonth').onchange = e => { S.drugMonth = e.target.value; render(); };
+  $('#drugSt').onchange = e => { S.drugSt = e.target.value; render(); };
+  $('#drugSearch').oninput = e => { S.drugQ = e.target.value; render(); };
+  $('#drugTbl').onclick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDrugCase(tr.dataset.id); };
+  $('#drugTbl').onkeydown = e => { const tr = e.target.closest('tr[data-id]'); if (tr && e.key === 'Enter') openDrugCase(tr.dataset.id); };
+  $('#dlgClose').onclick = () => $('#dlg').close();
+  $('#dlg').onclick = e => { if (e.target === $('#dlg')) $('#dlg').close(); };
+  // ส่งรหัสต่อให้หน้าบันทึก (แท็บเดียวกัน)
+  document.addEventListener('click', e => { if (e.target.closest('[data-entry]') && PASS && !DEMO) sessionStorage.setItem('clms_pass', PASS); });
   $('#refresh').onclick = refresh;
-  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (DATA && ['web', 'vys', 'inv'].includes(h) && h !== S.view) setView(h); });
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (DATA && ['web', 'vys', 'inv', 'drug'].includes(h) && h !== S.view) setView(h); });
   $('#logout').onclick = () => { sessionStorage.removeItem('clms_pass'); DATA = null; showLogin(); };
 }
 
@@ -627,7 +801,7 @@ function showLogin() { $('#app').classList.add('hidden'); $('#login').classList.
 function showApp() {
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
   $('#demoNote').classList.toggle('hidden', !DEMO);
-  const h = location.hash.slice(1); S.view = ['web', 'vys', 'inv'].includes(h) ? h : 'web'; render();
+  const h = location.hash.slice(1); S.view = ['web', 'vys', 'inv', 'drug'].includes(h) ? h : 'web'; render();
 }
 
 $('#loginForm').onsubmit = async e => {
