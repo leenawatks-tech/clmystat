@@ -129,6 +129,12 @@ table.hm td.tot{font-weight:700}
 
 a.navbtn{text-decoration:none;color:var(--orange)}
 a.navbtn:hover{color:#fff}
+.hbar.sbar{grid-template-columns:minmax(90px,140px) minmax(0,1fr) 36px 118px}
+.hbar .pc{font-weight:700;text-align:right;white-space:nowrap}
+.hbar .pc small{font-weight:400;color:var(--graphite);font-size:12px;margin-left:3px}
+.schips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.schips span{background:var(--ink);color:#fff;padding:3px 10px;font-size:13px;font-weight:600}
+.schips b{color:var(--orange);margin-left:4px}
 .ulist{display:flex;flex-direction:column}
 .ulist div{display:grid;grid-template-columns:1fr auto 90px;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
 .ulist div:last-child{border-bottom:0}
@@ -341,7 +347,10 @@ dl.kv dd{margin:0}
         <div class="card"><h2>จำนวนคดีรายเดือน (ตามวันที่เกิดเหตุ)</h2><div id="drugMonthly"></div></div>
         <div class="card"><h2>ปริมาณของกลางแยกตามหน่วย</h2><div id="drugUnits"></div></div>
       </div>
-      <div class="card wide"><h2>ลักษณะของกลางที่พบบ่อย</h2><div id="drugDesc"></div></div>
+      <div class="grid2">
+        <div class="card"><h2>สารเสพติดที่ตรวจพบ</h2><p class="th" style="margin:-8px 0 16px;font-size:13px;color:var(--graphite)">จำนวนรายการของกลางที่พบสาร · ค่าเฉลี่ย % (ต่ำสุด–สูงสุด)</p><div id="drugSubs"></div></div>
+        <div class="card"><h2>ลักษณะของกลางที่พบบ่อย</h2><div id="drugDesc"></div></div>
+      </div>
       <div class="card flush">
         <div class="tbar"><h2 id="drugTblTitle">รายการคดี</h2>
           <input class="inp" id="drugSearch" type="search" placeholder="ค้นหา รหัสคดี / สภ. / ตำบล / ของกลาง" aria-label="ค้นหาคดียาเสพติด" style="min-width:260px"></div>
@@ -511,7 +520,12 @@ function demoData() {
     const id = 'C' + String(i + 1).padStart(4, '0');
     dc.push({ no: i + 1, id, station: st, date: ymd(d), village: 'บ้านตัวอย่าง ' + (i + 1), subdistrict: 'ตัวอย่าง', district: DIST[st], province: 'เลย', note: '' });
     const n = 1 + Math.floor(rnd() * 3);
-    for (let k = 0; k < n; k++) { const x = pick(DD); di.push({ id, no: k + 1, desc: x[0], unit: x[1], qty: Math.round(x[2] + rnd() * (x[3] - x[2])), img: '' }); }
+    for (let k = 0; k < n; k++) {
+      const x = pick(DD), pill = x[1] === 'เม็ด', ice = /ไอซ์/.test(x[0]);
+      const subs = pill ? [{ name: 'Methamphetamine', pct: Math.round((12 + rnd() * 10) * 10) / 10 }, { name: 'Caffeine', pct: Math.round((50 + rnd() * 20) * 10) / 10 }].concat(rnd() < .2 ? [{ name: pick(['Ketamine', 'MDMA', 'Etomidate']), pct: Math.round(rnd() * 50) / 10 }] : [])
+        : ice ? [{ name: 'Methamphetamine', pct: Math.round((85 + rnd() * 14) * 10) / 10 }] : /เฮโรอีน/.test(x[0]) ? [{ name: 'Heroin', pct: Math.round((40 + rnd() * 40) * 10) / 10 }] : [];
+      di.push({ id, no: k + 1, desc: x[0], unit: x[1], qty: Math.round(x[2] + rnd() * (x[3] - x[2])), img: '', subs });
+    }
   }
   return { ok: true, at: `${ymd(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`, vys, inv, hits, drugs: { cases: dc, items: di } };
 }
@@ -710,6 +724,20 @@ function renderDrug() {
   const uCnt = countBy(items, x => norm(x.unit) || '(ไม่ระบุหน่วย)');
   $('#drugUnits').innerHTML = uRows.length ? '<div class="ulist">' + uRows.map(r => `<div><span class="th">${esc(r.k)}</span><b class="num">${fmt(r.v)}</b><small class="th">${fmt(uCnt.get(r.k))} รายการ</small></div>`).join('') + '</div>' : '<div class="empty th">ยังไม่มีข้อมูล</div>';
   hbars($('#drugDesc'), sortMap(countBy(items, x => shortDesc(x.desc) || '(ไม่ระบุ)')).slice(0, 8), null, ' รายการ');
+  // สารเสพติด: นับรายการที่พบ + ค่า % เฉลี่ย/ต่ำสุด/สูงสุด
+  const sm = new Map();
+  items.forEach(x => (x.subs || []).forEach(s => {
+    const k = norm(s.name); if (!k) return;
+    const o = sm.get(k) || { n: 0, p: [] }; o.n++; if (s.pct != null && s.pct !== '' && !isNaN(+s.pct)) o.p.push(+s.pct); sm.set(k, o);
+  }));
+  const sRows = Array.from(sm, ([k, o]) => ({ k, v: o.n, p: o.p })).sort((a, b) => b.v - a.v);
+  const r1 = v => Math.round(v * 10) / 10;
+  const sMax = Math.max(1, ...sRows.map(r => r.v));
+  $('#drugSubs').innerHTML = sRows.length ? '<div class="hbars">' + sRows.map(r => {
+    const avg = r.p.length ? r1(r.p.reduce((a, b) => a + b, 0) / r.p.length) : null;
+    const rng = r.p.length > 1 ? ` (${r1(Math.min(...r.p))}–${r1(Math.max(...r.p))})` : '';
+    return `<div class="hbar sbar" data-tip="${esc(r.k)} · พบ ${fmt(r.v)} รายการ${avg != null ? ` · เฉลี่ย ${avg}%${rng}` : ''}"><span class="nm">${esc(r.k)}</span><div class="tr"><div class="fi" style="width:${(r.v / sMax * 100).toFixed(1)}%"></div></div><span class="n num">${fmt(r.v)}</span><span class="pc num">${avg != null ? avg + '%' : '—'}<small>${rng}</small></span></div>`;
+  }).join('') + '</div>' : '<div class="empty th">ยังไม่มีข้อมูลสารเสพติด</div>';
   // ตาราง
   const q = norm(S.drugQ).toLowerCase();
   const list = cases.filter(c => !q || [c.id, c.station, c.village, c.subdistrict, c.district, ...(byId.get(c.id) || []).map(x => x.desc)].some(v => norm(v).toLowerCase().includes(q)))
@@ -745,6 +773,7 @@ async function openDrugCase(id) {
     $('#dlgBody').innerHTML = `<dl class="kv th"><dt>สถานีตำรวจ</dt><dd>${esc(c.station)}</dd><dt>วันที่เกิดเหตุ</dt><dd>${esc(thDate(c.date))}</dd><dt>สถานที่เกิดเหตุ</dt><dd>${esc(bdPlace(c) || '—')}</dd>${c.note ? `<dt>หมายเหตุ</dt><dd>${esc(c.note)}</dd>` : ''}<dt>ของกลาง</dt><dd>${items.length} รายการ</dd></dl>` +
       items.map(it => `<div class="d-item th"><div class="hdr"><span class="no">${esc(it.no)}</span><strong>${esc(it.desc)}</strong></div>
         <div style="font-size:14px;color:var(--graphite)">จำนวน <b class="num" style="color:var(--ink)">${it.qty === '' || it.qty == null ? '—' : fmt(it.qty)}</b> ${esc(it.unit)}${it.note ? ' · ' + esc(it.note) : ''}</div>
+        ${(it.subs || []).length ? `<div class="schips">${it.subs.map(s => `<span>${esc(s.name)}${s.pct == null || s.pct === '' ? '' : `<b class="num">${esc(s.pct)}%</b>`}</span>`).join('')}</div>` : ''}
         <div class="ph">${K.map(([k, cap]) => `<div><div class="cap">รูป${cap}</div>${it[k] ? `<div class="no-ph" data-img="${esc(it[k])}">กำลังโหลดรูป…</div>` : '<div class="no-ph">ไม่มีรูป</div>'}</div>`).join('')}</div></div>`).join('');
     $$('#dlgBody [data-img]').forEach(async el => {
       try { const src = await loadImg(el.dataset.img); const im = new Image(); im.src = src; im.alt = 'รูปของกลาง'; im.onclick = () => { const lb = document.createElement('div'); lb.className = 'lightbox'; lb.innerHTML = '<img alt="">'; lb.firstChild.src = src; lb.onclick = () => lb.remove(); document.body.appendChild(lb); }; el.replaceWith(im); }
