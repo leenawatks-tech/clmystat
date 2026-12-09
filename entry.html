@@ -57,8 +57,12 @@ label{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
 .req{color:var(--orange-ink)}
 input[type=text],input[type=number],input[type=date],input[type=password],input[type=search],textarea{
   width:100%;border:1px solid var(--line2);border-radius:2px;background:#fff;padding:10px 12px;min-height:48px}
+select{width:100%;border:1px solid var(--line2);border-radius:2px;background:#fff;padding:10px 40px 10px 12px;min-height:48px;cursor:pointer;
+  appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23141414' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center}
 textarea{min-height:80px;resize:vertical}
-input:focus,textarea:focus{outline:none;border:2px solid var(--orange);padding:9px 11px}
+input:focus,textarea:focus,select:focus{outline:none;border:2px solid var(--orange);padding:9px 11px}
+select:focus{padding-right:39px}
 .invalid{border-color:var(--bad)!important;background:var(--bad-soft)!important}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:1px solid var(--line2);border-radius:2px;background:#fff;font-weight:700;font-size:16px}
@@ -183,7 +187,7 @@ dl.kv dd{margin:0}
       <div class="grid">
         <div class="span2">
           <label for="f-station">สถานีตำรวจ <span class="req">*</span></label>
-          <input type="text" id="f-station" list="dl-stations" placeholder="เช่น สภ.ปากชม" autocomplete="off">
+          <select id="f-station"><option value="">— เลือก สภ. —</option></select>
         </div>
         <div class="span2">
           <label for="f-date">วันที่เกิดเหตุ <span class="req">*</span></label>
@@ -252,7 +256,6 @@ dl.kv dd{margin:0}
   <div class="dlg-b" id="dlgBody"></div>
 </dialog>
 
-<datalist id="dl-stations"></datalist>
 <datalist id="dl-units"></datalist>
 
 <script>
@@ -266,6 +269,16 @@ const HINT = 'แตะช่องรูปเพื่อถ่ายรูป
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let PASS = sessionStorage.getItem('clms_pass') || '';
+// รายชื่อ สภ. หลัก (ใช้เมื่อแท็บ "ตั้งค่า" ในชีทว่าง) — แก้รายชื่อจริงได้ที่แท็บ ตั้งค่า คอลัมน์ A
+const DEFAULT_STATIONS = ['สภ.เมืองเลย', 'สภ.นาด้วง', 'สภ.เชียงคาน', 'สภ.ปากชม', 'สภ.ด่านซ้าย', 'สภ.นาแห้ว', 'สภ.ภูเรือ', 'สภ.ท่าลี่', 'สภ.โพนทอง', 'สภ.วังสะพุง',
+  'สภ.ภูกระดึง', 'สภ.ภูหลวง', 'สภ.ผาขาว', 'สภ.เอราวัณ', 'สภ.หนองหิน', 'สภ.หนองหญ้าปล้อง', 'สภ.โคกงาม', 'สภ.เชียงกลม', 'สภ.นาดินดำ'];
+let STATIONS = DEFAULT_STATIONS;
+function fillStations(keep) {
+  const list = STATIONS.slice();
+  if (keep && !list.includes(keep)) list.push(keep);   // คดีเก่าที่ใช้ชื่อ สภ. นอกรายการ
+  $('#f-station').innerHTML = '<option value="">— เลือก สภ. —</option>' + list.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  $('#f-station').value = keep || '';
+}
 
 /* ---------------- API ---------------- */
 const ERR = { auth: 'รหัสผ่านไม่ถูกต้อง', locked: 'ใส่รหัสผิดหลายครั้ง ระบบพักไว้ 10 นาที', 'no-passcode': 'ผู้ดูแลยังไม่ได้ตั้งรหัสผ่านทีม (setPasscode)' };
@@ -285,7 +298,7 @@ async function mockApi(req) {
   await new Promise(r => setTimeout(r, 200));
   const d = mockDB;
   switch (req.action) {
-    case 'bd_init': return { stations: ['สภ.เมืองเลย', 'สภ.ปากชม', 'สภ.เชียงคาน'], units: ['เม็ด', 'กรัม', 'กิโลกรัม', 'ถุง', 'ห่อ', 'ซอง', 'แพ็ค', 'ชิ้น'], maxItems: 20 };
+    case 'bd_init': return { stations: DEFAULT_STATIONS, units: ['เม็ด', 'กรัม', 'กิโลกรัม', 'ถุง', 'ห่อ', 'ซอง', 'แพ็ค', 'ชิ้น'], maxItems: 20 };
     case 'bd_list': return d.cases.map((c, i) => ({ ...c, no: i + 1, items: (d.items[c.id] || []).length }));
     case 'bd_get': { const i = d.cases.findIndex(c => c.id === req.id); return { case: { ...d.cases[i], no: i + 1 }, items: (d.items[req.id] || []).map((x, k) => ({ no: k + 1, combo: '', front: '', back: '', note: '', ...x })) }; }
     case 'bd_upload': { const id = 'mock' + Math.random().toString(36).slice(2); d.files[id] = { mime: req.mime, data: req.data }; return { id }; }
@@ -409,11 +422,12 @@ $('#addItem').onclick = () => {
   const last = $('#items').lastElementChild; last.scrollIntoView({ behavior: 'smooth', block: 'center' });
   last.querySelector('textarea').focus({ preventScroll: true });
 };
-CASE_FIELDS.forEach(f => $('#f-' + f).addEventListener('input', e => { e.target.classList.remove('invalid'); setDirty(); }));
+CASE_FIELDS.forEach(f => ['input', 'change'].forEach(ev => $('#f-' + f).addEventListener(ev, e => { e.target.classList.remove('invalid'); setDirty(); })));
 
 function resetForm() {
   editId = null;
   CASE_FIELDS.forEach(f => $('#f-' + f).value = '');
+  fillStations('');
   $('#f-province').value = 'เลย';
   items = [blankItem()];
   $('#formTitle').textContent = 'บันทึกคดีใหม่';
@@ -521,6 +535,7 @@ function startEdit(data) {
   const c = data.case;
   editId = c.id;
   CASE_FIELDS.forEach(f => $('#f-' + f).value = c[f] ?? '');
+  fillStations(String(c.station || '').trim());
   const okDate = /^\d{4}-\d{2}-\d{2}$/.test(c.date);
   if (!okDate) $('#f-date').value = '';
   items = data.items.map(it => ({ desc: String(it.desc ?? ''), qty: it.qty === '' || it.qty == null ? '' : String(it.qty), unit: String(it.unit ?? ''), note: String(it.note ?? ''),
@@ -554,7 +569,8 @@ function lockOut(msg) {
 }
 async function start() {
   const s = await api('bd_init');
-  $('#dl-stations').innerHTML = s.stations.map(x => `<option value="${esc(x)}">`).join('');
+  if (s.stations && s.stations.length) STATIONS = s.stations;
+  fillStations('');
   $('#dl-units').innerHTML = s.units.map(x => `<option value="${esc(x)}">`).join('');
   $('#gate').classList.add('hidden'); $('#main').classList.remove('hidden');
   $('#demoNote').classList.toggle('hidden', !MOCK);
