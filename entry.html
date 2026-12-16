@@ -148,6 +148,25 @@ select:focus{padding-right:39px}
 .opt:hover{border-color:var(--ink)}
 .opt input{width:20px;height:20px;accent-color:var(--orange);margin:0;flex:none}
 .opt:has(input:checked){border-color:var(--orange);background:var(--orange-soft);font-weight:700;box-shadow:inset 0 0 0 1px var(--orange)}
+/* รายงานประจำวัน */
+.daily-grid{display:grid;gap:16px}
+.dmx{width:100%;max-width:760px;border-collapse:collapse;table-layout:fixed}
+.dmx th,.dmx td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;font-size:17px;vertical-align:middle}
+.dmx th:first-child{text-align:left;width:32%}
+.dmx thead th{font-size:20px;font-weight:800;background:var(--mist);padding:10px 8px}
+.dmx tbody th{font-weight:700}
+.dmx input{width:100%;height:52px;font-size:24px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;padding:0 4px}
+.dmx .tt{background:var(--mist);font-weight:800;font-size:20px}
+.dmx tfoot th,.dmx tfoot td{background:var(--ink);color:#fff;font-weight:800;font-size:22px;border:0;padding:12px 8px}
+.dmx tfoot .tt{background:var(--orange);color:#111}
+.d-break{display:block;font-size:13px;color:var(--graphite);font-weight:500}
+.msg-inline{font-size:15px;color:var(--graphite)}
+.msg-inline.err{color:var(--bad);font-weight:600}
+.tb-h{margin:0;font-size:20px}
+.d-act{display:inline-flex;gap:6px;justify-content:flex-end}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.danger.arm{background:var(--bad);color:#fff}
+@media (max-width:520px){.dmx th,.dmx td{padding:4px 3px;font-size:15px}.dmx thead th{font-size:17px}.dmx th:first-child{width:26%}.dmx input{height:48px;font-size:20px}}
 /* หัวข้อ (แท็บ) */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin-bottom:16px;background:#fff}
 .steps button{display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 16px;border:0;border-right:1px solid var(--line);background:#fff;text-align:left;font-size:16px;font-weight:700;color:var(--ink)}
@@ -245,6 +264,7 @@ dl.kv dd{margin:0}
     <nav class="tabs" id="tabs">
       <button data-view="form" aria-current="page">บันทึกคดี</button>
       <button data-view="list">รายการคดี</button>
+      <button data-view="daily">รายงานประจำวัน</button>
       <a href="./#drug">รายงาน →</a>
     </nav>
   </div>
@@ -383,6 +403,49 @@ dl.kv dd{margin:0}
       </table>
     </div>
   </section>
+
+  <section id="view-daily" class="hidden">
+    <header class="top">
+      <p class="eb">ข้อมูลยาเสพติดรายใหญ่</p>
+      <h1>บันทึกรายงานคดียาเสพติดประจำวัน</h1>
+      <p>กรอกจำนวนคดี ค./ป./ม. ของวัน แยกตามชนิดยา 1 วันบันทึกได้ 1 รายการ ถ้าบันทึกวันเดิมซ้ำ ระบบจะแทนที่ยอดเดิม</p>
+    </header>
+    <div class="card">
+      <div class="hd"><h2>ยอดคดีของวัน</h2><span class="count" id="dl-state"></span></div>
+      <div class="daily-grid">
+        <div class="d-date" style="max-width:360px">
+          <label for="d-date-btn">วันที่ <span class="req">*</span></label>
+          <div class="dp" id="dp3">
+            <input type="hidden" id="d-date">
+            <button type="button" class="dp-btn" id="d-date-btn" aria-haspopup="dialog" aria-expanded="false">
+              <span id="d-date-txt" class="ph">เลือกวันที่</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="hint" style="margin:0">กรอกจำนวนคดีแยกตามชนิดยา ช่องที่ว่างนับเป็น 0</p>
+        <table class="dmx" aria-label="จำนวนคดีแยกตามชนิดยาและ ค./ป./ม.">
+          <thead><tr><th>ชนิดยา</th><th>ค.</th><th>ป.</th><th>ม.</th><th class="tt">รวม</th></tr></thead>
+          <tbody id="d-mx"></tbody>
+          <tfoot><tr><th>รวม</th><td class="num" id="d-sk">0</td><td class="num" id="d-sp">0</td><td class="num" id="d-sm">0</td><td class="num tt" id="d-total">0</td></tr></tfoot>
+        </table>
+      </div>
+      <div class="sec-nav">
+        <span class="msg-inline" id="d-msg"></span>
+        <button class="btn primary" id="d-save" type="button">บันทึกรายงานประจำวัน</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <h2 class="tb-h">รายงานที่บันทึกแล้ว</h2>
+      <span class="hint num" id="d-count" style="margin-left:auto"></span>
+    </div>
+    <div class="tbox">
+      <table>
+        <thead><tr><th>วันที่</th><th class="r">ค.</th><th class="r">ป.</th><th class="r">ม.</th><th class="r">รวม</th><th class="r"></th></tr></thead>
+        <tbody id="d-rows"><tr><td colspan="6" class="empty">กำลังโหลด…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
 </main>
 
 <div class="savebar hidden" id="savebar">
@@ -443,7 +506,8 @@ const mockDB = {
     C0002: [{ desc: 'วัตถุเม็ดกลมแบนสีแดง ด้านหนึ่งปรากฏอักษร WY อีกด้านผิวเรียบ', qty: 11859, unit: 'เม็ด', subs: [{ name: 'Methamphetamine', pct: 18.5 }, { name: 'Caffeine', pct: 61.2 }, { name: 'Ketamine', pct: 2 }],
       tests: { marquis: 'สีส้ม-สีน้ำตาล', simon: 'สีน้ำเงิน', mandelin: '', otherName: '', otherResult: '' } }, { desc: 'วัตถุเม็ดกลมแบนสีเขียว ด้านหนึ่งปรากฏอักษร A อีกด้าน Y1', qty: 118, unit: 'เม็ด' }]
   },
-  files: {}
+  files: {},
+  daily: [{ date: '2026-12-14', k: [2, 1, 0, 0, 0], p: [1, 0, 0, 0, 0], m: [0, 0, 0, 0, 0] }, { date: '2026-12-15', k: [1, 0, 0, 1, 0], p: [1, 1, 0, 0, 0], m: [1, 0, 0, 0, 0] }]
 };
 async function mockApi(req) {
   await new Promise(r => setTimeout(r, 200));
@@ -460,6 +524,12 @@ async function mockApi(req) {
       else { const i = d.cases.findIndex(c => c.id === id); d.cases[i] = { ...d.cases[i], ...req.case }; }
       d.items[id] = req.items.map(x => ({ ...x })); d.pack[id] = { outer: req.outer, layers: req.layers }; return { id };
     }
+    case 'bd_daily': return d.daily.map(x => JSON.parse(JSON.stringify(x))).sort((a, b) => a.date < b.date ? 1 : -1);
+    case 'bd_daily_save': {
+      const i = d.daily.findIndex(x => x.date === req.date), row = { date: req.date, ...JSON.parse(JSON.stringify(req.counts)) };
+      if (i >= 0) d.daily[i] = row; else d.daily.push(row); return { date: req.date, updated: i >= 0 };
+    }
+    case 'bd_daily_del': d.daily = d.daily.filter(x => x.date !== req.date); return { date: req.date };
   }
 }
 async function api(action, payload = {}) {
@@ -504,7 +574,8 @@ const isoOf = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())
 // ปฏิทินเดียวใช้กับหลายช่อง: วันที่เกิดเหตุ และวันที่ตามลักษณะงาน
 const DP_T = {
   date: { inp: '#f-date', btn: '#f-date-btn', txt: '#f-date-txt', wrap: '#dp' },
-  mdate: { inp: '#f-mdate', btn: '#f-mdate-btn', txt: '#f-mdate-txt', wrap: '#dp2' }
+  mdate: { inp: '#f-mdate', btn: '#f-mdate-btn', txt: '#f-mdate-txt', wrap: '#dp2' },
+  ddate: { inp: '#d-date', btn: '#d-date-btn', txt: '#d-date-txt', wrap: '#dp3' }
 };
 const dp = { y: 0, m: 0, t: 'date' };
 const dpT = () => DP_T[dp.t];
@@ -543,7 +614,7 @@ function dpOpen(key) {
   ($('#dp-days .sel') || $('#dp-days .today') || $('#dp-m')).focus();
 }
 function dpClose(focusBtn) { $('#dp-pop').classList.add('hidden'); $(dpT().btn).setAttribute('aria-expanded', 'false'); if (focusBtn) $(dpT().btn).focus(); }
-function dpPick(iso) { $(dpT().inp).value = iso; syncDate(); $(dpT().btn).classList.remove('invalid'); setDirty(); dpClose(true); }
+function dpPick(iso) { $(dpT().inp).value = iso; syncDate(); $(dpT().btn).classList.remove('invalid'); if (dp.t === 'ddate') dailyPick(); else setDirty(); dpClose(true); }
 function dpShift(k) { const d = new Date(dp.y, dp.m + k, 1); if (d > new Date()) return; dp.y = d.getFullYear(); dp.m = d.getMonth(); dpRender(); }
 Object.entries(DP_T).forEach(([key, T]) => {
   $(T.btn).onclick = () => (!$('#dp-pop').classList.contains('hidden') && dp.t === key ? dpClose() : dpOpen(key));
@@ -1025,13 +1096,83 @@ function startEdit(data) {
   if (!okDate) { $('#f-date-btn').classList.add('invalid'); setMsg('วันที่เกิดเหตุเดิมอ่านไม่ได้ ("' + c.date + '") กรุณาเลือกใหม่', true); }
 }
 
+/* ---------------- รายงานประจำวัน (ยอดรวมคดี ค./ป./ม. ต่อวัน) ---------------- */
+let daily = [], dDel = '';
+const D_KEYS = ['k', 'p', 'm'], D_TYPES = ['ยาบ้า', 'ไอซ์', 'เฮโรอีน', 'คีตามีน', 'โคเคน'];
+const sum = a => (a || []).reduce((s, x) => s + (Number(x) || 0), 0);
+$('#d-mx').innerHTML = D_TYPES.map((n, i) => `<tr><th scope="row">${n}</th>${D_KEYS.map(k => `<td><input type="number" id="d-${k}${i}" data-k="${k}" data-i="${i}" inputmode="numeric" min="0" max="9999" step="1" placeholder="0" aria-label="${n} ${({ k: 'ค.', p: 'ป.', m: 'ม.' })[k]}"></td>`).join('')}<td class="num tt" id="d-r${i}">0</td></tr>`).join('');
+const dInp = (k, i) => $(`#d-${k}${i}`);
+const dVal = (k, i) => parseInt(dInp(k, i).value, 10) || 0;
+function dMsg(t, err) { const m = $('#d-msg'); m.textContent = t || ''; m.classList.toggle('err', !!err); }
+function dTotal() {
+  D_TYPES.forEach((_, i) => { $('#d-r' + i).textContent = D_KEYS.reduce((s, k) => s + dVal(k, i), 0); });
+  D_KEYS.forEach(k => { $('#d-s' + k).textContent = D_TYPES.reduce((s, _, i) => s + dVal(k, i), 0); });
+  $('#d-total').textContent = D_KEYS.reduce((s, k) => s + D_TYPES.reduce((t, _, i) => t + dVal(k, i), 0), 0).toLocaleString('th-TH');
+}
+function dailyPick() {   // เลือกวันที่ → ถ้ามีรายงานวันนั้นแล้ว ดึงยอดเดิมมาให้แก้
+  const iso = $('#d-date').value, hit = daily.find(x => x.date === iso);
+  D_KEYS.forEach(k => D_TYPES.forEach((_, i) => { const el = dInp(k, i), v = hit ? (hit[k] || [])[i] : 0; el.value = v ? v : ''; el.classList.remove('invalid'); }));
+  $('#dl-state').textContent = hit ? 'มีรายงานวันนี้แล้ว · บันทึกจะแทนที่ยอดเดิม' : (iso ? 'รายงานใหม่' : '');
+  $('#d-save').textContent = hit ? 'บันทึกการแก้ไข' : 'บันทึกรายงานประจำวัน';
+  dTotal(); dMsg('');
+}
+// รายละเอียดชนิดยาในแต่ละช่อง เช่น "ยาบ้า 2 · ไอซ์ 1"
+const dBreak = a => D_TYPES.map((n, i) => (a || [])[i] ? `${n} ${a[i]}` : '').filter(Boolean).join(' · ');
+function dailyRows() {
+  $('#d-count').textContent = daily.length ? daily.length + ' วัน' : '';
+  $('#d-rows').innerHTML = daily.length ? daily.map(x => `<tr>
+    <td>${esc(thDate(x.date))}</td>${D_KEYS.map(k => `<td class="r num"><b>${sum(x[k])}</b><span class="d-break">${esc(dBreak(x[k]))}</span></td>`).join('')}<td class="r num"><b>${D_KEYS.reduce((s, k) => s + sum(x[k]), 0)}</b></td>
+    <td class="r"><span class="d-act"><button class="btn sm ghost" type="button" data-dedit="${esc(x.date)}">แก้ไข</button><button class="btn sm danger${dDel === x.date ? ' arm' : ''}" type="button" data-ddel="${esc(x.date)}">${dDel === x.date ? 'ยืนยันลบ' : 'ลบ'}</button></span></td></tr>`).join('')
+    : '<tr><td colspan="6" class="empty">ยังไม่มีรายงานประจำวัน</td></tr>';
+}
+async function loadDaily() {
+  $('#d-rows').innerHTML = '<tr><td colspan="6" class="empty">กำลังโหลด…</td></tr>';
+  try { daily = await api('bd_daily'); dailyRows(); dailyPick(); }
+  catch (e) { if (e instanceof AuthErr) return lockOut(e.message); $('#d-rows').innerHTML = `<tr><td colspan="6" class="empty">โหลดไม่สำเร็จ: ${esc(e.message)}</td></tr>`; }
+}
+function dailyOpen() { if (!$('#d-date').value) { $('#d-date').value = isoOf(new Date()); syncDate(); } loadDaily(); }
+$('#d-mx').addEventListener('input', e => { if (e.target.matches('input')) { e.target.classList.remove('invalid'); dTotal(); } });
+$('#d-save').onclick = async () => {
+  const iso = $('#d-date').value, counts = {};
+  let bad = null;
+  if (!iso) { $('#d-date-btn').classList.add('invalid'); bad = $('#d-date-btn'); }
+  D_KEYS.forEach(k => {
+    counts[k] = D_TYPES.map((_, i) => {
+      const el = dInp(k, i), s = el.value.trim(), n = s === '' ? 0 : Number(s);
+      if (!Number.isInteger(n) || n < 0 || n > 9999) { el.classList.add('invalid'); bad = bad || el; return 0; }
+      return n;
+    });
+  });
+  if (bad) { dMsg('กรอกวันที่ และจำนวนคดีเป็นเลขจำนวนเต็ม 0 ขึ้นไป (ช่องว่าง = 0)', true); bad.focus(); return; }
+  const btn = $('#d-save'); btn.disabled = true; dMsg('กำลังบันทึก…');
+  try {
+    const r = await api('bd_daily_save', { date: iso, counts });
+    toast((r.updated ? 'แก้ไขรายงานวันที่ ' : 'บันทึกรายงานวันที่ ') + thDate(iso) + ' แล้ว');
+    await loadDaily(); dMsg('บันทึกแล้ว');
+  } catch (e) { if (e instanceof AuthErr) return lockOut(e.message); dMsg('บันทึกไม่สำเร็จ: ' + e.message, true); }
+  finally { btn.disabled = false; }
+};
+$('#d-rows').onclick = async e => {
+  const ed = e.target.closest('[data-dedit]'), del = e.target.closest('[data-ddel]');
+  if (ed) { dDel = ''; dailyRows(); $('#d-date').value = ed.dataset.dedit; syncDate(); dailyPick(); window.scrollTo({ top: 0, behavior: 'smooth' }); dInp('k', 0).focus({ preventScroll: true }); return; }
+  if (!del) return;
+  const iso = del.dataset.ddel;
+  if (dDel !== iso) { dDel = iso; dailyRows(); setTimeout(() => { if (dDel === iso) { dDel = ''; dailyRows(); } }, 4000); return; }   // กด 2 ครั้งเพื่อยืนยัน
+  dDel = ''; del.disabled = true;
+  try { await api('bd_daily_del', { date: iso }); toast('ลบรายงานวันที่ ' + thDate(iso) + ' แล้ว'); await loadDaily(); }
+  catch (err) { if (err instanceof AuthErr) return lockOut(err.message); toast('ลบไม่สำเร็จ: ' + err.message); dailyRows(); }
+};
+
 /* ---------------- nav ---------------- */
 function show(v) {
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
+  if (!$('#dp-pop').classList.contains('hidden')) dpClose();
   $('#view-form').classList.toggle('hidden', v !== 'form');
   $('#view-list').classList.toggle('hidden', v !== 'list');
+  $('#view-daily').classList.toggle('hidden', v !== 'daily');
   $('#savebar').classList.toggle('hidden', v !== 'form');
   if (v === 'list') loadList();
+  if (v === 'daily') dailyOpen();
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => show(b.dataset.view));
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
@@ -1049,7 +1190,7 @@ async function start() {
   $('#dl-units').innerHTML = s.units.map(x => `<option value="${esc(x)}">`).join('');
   $('#gate').classList.add('hidden'); $('#main').classList.remove('hidden');
   $('#demoNote').classList.toggle('hidden', !MOCK);
-  resetFormKeepHash(); show('form');
+  resetFormKeepHash(); show(location.hash === '#daily' ? 'daily' : 'form');
   const m = /^#edit=(.+)$/.exec(location.hash);
   if (m) { try { startEdit(await api('bd_get', { id: decodeURIComponent(m[1]) })); } catch (e) { setMsg('เปิดคดีเพื่อแก้ไขไม่สำเร็จ: ' + e.message, true); } }
 }
