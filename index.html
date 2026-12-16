@@ -136,6 +136,7 @@ a.navbtn:hover{color:#fff}
 .schips span{background:var(--ink);color:#fff;padding:3px 10px;font-size:13px;font-weight:600}
 .schips b{color:var(--orange);margin-left:4px}
 .ulist{display:flex;flex-direction:column}
+table.t.dsum{min-width:0;width:100%}.dsum th,.dsum td{padding:10px 14px}.dsum tfoot th{background:var(--ink);color:#fff;font-weight:800;padding:12px 14px}.dsum tfoot th:last-child{background:var(--orange);color:#111}
 .ulist div{display:grid;grid-template-columns:1fr auto 90px;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
 .ulist div:last-child{border-bottom:0}
 .ulist b{font-size:24px;font-weight:700;letter-spacing:-.02em}
@@ -239,6 +240,7 @@ dl.kv dd{margin:0}
     <button class="navbtn" data-view="drug">ยาเสพติดรายใหญ่</button>
     <p class="navlbl">บันทึกข้อมูล</p>
     <a class="navbtn" href="entry.html" data-entry>+ บันทึกคดียาเสพติดรายใหญ่</a>
+    <a class="navbtn" href="entry.html#daily" data-entry>+ บันทึกรายงานคดียาเสพติดประจำวัน</a>
     <div class="foot">
       <span id="syncAt">—</span>
       <button id="refresh" type="button">ดึงข้อมูลใหม่</button>
@@ -347,6 +349,7 @@ dl.kv dd{margin:0}
       </header>
       <div id="drugErr" class="err th hidden"></div>
       <div class="kpis" id="drugKpis"></div>
+      <div class="card"><div class="hd"><h2 id="dailyTitle">รายงานคดียาเสพติดประจำวัน</h2><a class="btn dark" href="entry.html#daily" data-entry style="display:inline-flex;align-items:center;text-decoration:none">+ บันทึกรายงานประจำวัน</a></div><div id="drugDaily"></div></div>
       <div class="grid2">
         <div class="card"><h2>คดีแยกตาม สภ.</h2><div id="drugBySt"></div></div>
         <div class="card"><h2>คดีแยกตามอำเภอที่เกิดเหตุ</h2><div id="drugByDist"></div></div>
@@ -535,7 +538,9 @@ function demoData() {
       di.push({ id, no: k + 1, desc: x[0], unit: x[1], qty: Math.round(x[2] + rnd() * (x[3] - x[2])), img: '', subs });
     }
   }
-  return { ok: true, at: `${ymd(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`, vys, inv, hits, drugs: { cases: dc, items: di } };
+  const dd = [];
+  for (let i = 1; i <= 40; i++) { const d = new Date(now); d.setDate(now.getDate() - i); const r = n => Array.from({ length: 5 }, (_, j) => rnd() < [.7, .35, .08, .1, .03][j] ? 1 + Math.floor(rnd() * n) : 0); dd.push({ date: ymd(d), k: r(3), p: r(2), m: r(1).map(v => rnd() < .4 ? v : 0) }); }
+  return { ok: true, at: `${ymd(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`, vys, inv, hits, drugs: { cases: dc, items: di, daily: dd } };
 }
 
 /* ===================== WEB VIEW ===================== */
@@ -701,7 +706,7 @@ function renderDrug() {
   $('#drugErr').classList.toggle('hidden', !D.error);
   if (D.error) $('#drugErr').textContent = 'อ่านชีทยาเสพติดรายใหญ่ไม่สำเร็จ: ' + D.error;
   const all = D.cases || [], itemsAll = D.items || [];
-  const months = Array.from(new Set(all.filter(c => isoD(c.date)).map(c => c.date.slice(0, 7)))).sort().reverse();
+  const months = Array.from(new Set(all.concat(D.daily || []).filter(c => isoD(c.date)).map(c => c.date.slice(0, 7)))).sort().reverse();
   const ms = $('#drugMonth'), mo = '<option value="all">ทุกเดือน</option>' + months.map(m => `<option value="${m}">${thMonth(m)}</option>`).join('');
   if (ms.innerHTML !== mo) ms.innerHTML = mo; ms.value = months.includes(S.drugMonth) ? S.drugMonth : 'all';
   const sts = Array.from(new Set(all.map(c => norm(c.station)).filter(Boolean))).sort();
@@ -719,6 +724,7 @@ function renderDrug() {
     { l: 'ยาเม็ดรวม', v: fmt(sumU('เม็ด')), d: 'หน่วย เม็ด' },
     { l: 'น้ำหนักรวม', v: kg >= 1 ? kg.toLocaleString('en-US', { maximumFractionDigits: 2 }) : fmt(Math.round(kg * 1000)), d: kg >= 1 ? 'กิโลกรัม (รวมหน่วย กรัม)' : 'กรัม' }
   ]);
+  renderDaily(ms.value);
   hbars($('#drugBySt'), sortMap(countBy(cases, c => norm(c.station) || '(ไม่ระบุ)')), null, ' คดี');
   hbars($('#drugByDist'), sortMap(countBy(cases, c => norm(c.district) ? 'อ.' + norm(c.district) : '(ไม่ระบุ)')), 'var(--navy)', ' คดี');
   const now = new Date(), mm = [];
@@ -756,6 +762,20 @@ function renderDrug() {
     const sum = its.slice(0, 2).map(x => `${esc(shortDesc(x.desc))}${x.qty != null ? ` <b class="num">${fmt(x.qty)}</b> ${esc(x.unit)}` : ''}`).join('<br>') + (its.length > 2 ? `<br><span style="color:var(--graphite)">และอีก ${its.length - 2} รายการ</span>` : '');
     return `<tr data-id="${esc(c.id)}" tabindex="0"><th class="id">${esc(c.id)}</th><td class="num">${esc(thDate(c.date))}</td><td>${esc(c.station)}</td><td>${esc(bdPlace(c))}</td><td>${sum || '—'}</td><td class="r num">${its.length}</td></tr>`;
   }).join('') : '<tr><td colspan="6" class="empty">ไม่พบรายการ</td></tr>'}</tbody>`;
+}
+
+/* ---------- รายงานคดียาเสพติดประจำวัน (ค./ป./ม. แยกชนิดยา) ---------- */
+const D_TYPES = ['ยาบ้า', 'ไอซ์', 'เฮโรอีน', 'คีตามีน', 'โคเคน'], D_CLS = [['k', 'ค.'], ['p', 'ป.'], ['m', 'ม.']];
+function renderDaily(month) {
+  const all = (DATA.drugs && DATA.drugs.daily) || [];
+  const rows = all.filter(x => month === 'all' || String(x.date).slice(0, 7) === month);
+  $('#dailyTitle').textContent = 'รายงานคดียาเสพติดประจำวัน · ' + (month === 'all' ? 'ทุกเดือน' : thMonth(month)) + ` (${fmt(rows.length)} วัน)`;
+  if (!rows.length) { $('#drugDaily').innerHTML = '<div class="empty th">ยังไม่มีรายงานประจำวันในช่วงนี้</div>'; return; }
+  const cell = (k, i) => rows.reduce((s, x) => s + (Number((x[k] || [])[i]) || 0), 0);
+  const tk = k => D_TYPES.reduce((s, _, i) => s + cell(k, i), 0), tt = D_CLS.reduce((s, [k]) => s + tk(k), 0);
+  $('#drugDaily').innerHTML = `<div class="tbox"><table class="t dsum"><thead><tr><th>ชนิดยา</th>${D_CLS.map(([, l]) => `<th class="r">${l}</th>`).join('')}<th class="r">รวม</th></tr></thead><tbody>`
+    + D_TYPES.map((n, i) => { const r = D_CLS.reduce((s, [k]) => s + cell(k, i), 0); return `<tr><td>${n}</td>${D_CLS.map(([k]) => `<td class="r num">${fmt(cell(k, i))}</td>`).join('')}<td class="r num"><b>${fmt(r)}</b></td></tr>`; }).join('')
+    + `</tbody><tfoot><tr><th>รวม</th>${D_CLS.map(([k]) => `<th class="r num">${fmt(tk(k))}</th>`).join('')}<th class="r num">${fmt(tt)}</th></tr></tfoot></table></div>`;
 }
 
 /* ---------- รายละเอียดคดี + รูป ---------- */
