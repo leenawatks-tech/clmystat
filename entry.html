@@ -168,6 +168,35 @@ select:focus{padding-right:39px}
 .btn.danger{border-color:var(--bad);color:var(--bad)}
 .btn.danger.arm{background:var(--bad);color:#fff}
 @media (max-width:520px){.dmx th,.dmx td{padding:4px 3px;font-size:15px}.dmx thead th{font-size:17px}.dmx th:first-child{width:26%}.dmx input{height:48px;font-size:20px}}
+/* สถิติของเดือน (ในหน้ารายงานประจำวัน) */
+:root{--sky:#8FBCE6}
+.dsel{width:auto;min-width:200px;height:44px}
+.dsub{margin:-8px 0 16px;font-size:14px;color:var(--graphite)}
+.dkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);margin-bottom:24px}
+.dkpis>div{padding:16px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.dkpis .l{font-size:14px;color:var(--graphite)}
+.dkpis .v{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.dkpis .d{font-size:13px;font-weight:600}
+.dblk{margin-bottom:28px}
+.dblk .hd{margin-bottom:12px}
+.dblk h3{margin:0;font-size:17px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 32px}
+.dleg{display:flex;gap:14px;font-size:13px;color:var(--graphite)}
+.dleg span{display:flex;align-items:center;gap:6px}
+.dleg i{width:12px;height:12px;display:inline-block}
+.stk{display:flex;align-items:flex-end;gap:3px;height:180px;border-bottom:1px solid var(--line)}
+.stk>div{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:0}
+.stk>div:hover{outline:2px solid var(--ink)}
+.stk span{display:block}
+.stk-x{display:flex;gap:3px;margin-top:6px;font-size:12px;color:var(--graphite)}
+.stk-x span{flex:1;text-align:center;min-width:0}
+.pairs{display:flex;flex-direction:column;gap:14px}
+.pair{display:grid;grid-template-columns:minmax(64px,96px) minmax(0,1fr) auto;gap:6px 12px;align-items:center;font-size:15px}
+.pair .bs{display:flex;flex-direction:column;gap:4px}
+.pair .b{height:12px}.pair .b.a{background:var(--orange)}.pair .b.p{background:#C9C9C9}
+.pair .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pair .n small{display:block;font-size:12px;font-weight:600}
+.up{color:#B42318}.down{color:#067647}.same{color:var(--graphite)}
 /* หัวข้อ (แท็บ) */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin-bottom:16px;background:#fff}
 .steps button{display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 16px;border:0;border-right:1px solid var(--line);background:#fff;text-align:left;font-size:16px;font-weight:700;color:var(--ink)}
@@ -436,6 +465,17 @@ dl.kv dd{margin:0}
         <button class="btn primary" id="d-save" type="button">บันทึกรายงานประจำวัน</button>
       </div>
     </div>
+    <div class="card dash">
+      <div class="hd"><h2>สถิติของเดือน</h2><select id="dsMonth" class="dsel" aria-label="เลือกเดือน"></select></div>
+      <p class="dsub" id="dsSub"></p>
+      <div class="dkpis" id="dsKpis"></div>
+      <div class="dblk"><div class="hd"><h3 id="dsDayT">จำนวนคดีรายวัน</h3><div class="dleg"><span><i style="background:var(--sky)"></i>ค.</span><span><i style="background:var(--navy)"></i>ป.</span><span><i style="background:var(--orange)"></i>ม.</span></div></div><div id="dsDays"></div></div>
+      <div class="dgrid">
+        <div class="dblk"><div class="hd"><h3>เทียบเดือนก่อนหน้า · ค./ป./ม.</h3><div class="dleg" id="dsLeg1"></div></div><div id="dsCls"></div></div>
+        <div class="dblk"><div class="hd"><h3>เทียบเดือนก่อนหน้า · ชนิดยา</h3><div class="dleg" id="dsLeg2"></div></div><p class="dsub">จำนวนคดีที่พบยาชนิดนั้น (1 คดีพบได้หลายชนิด)</p><div id="dsType"></div></div>
+      </div>
+      <div class="dblk"><div class="hd"><h3>แนวโน้ม 6 เดือน</h3><div class="dleg"><span><i style="background:var(--sky)"></i>ค.</span><span><i style="background:var(--navy)"></i>ป.</span><span><i style="background:var(--orange)"></i>ม.</span></div></div><div id="dsTrend"></div></div>
+    </div>
     <div class="toolbar">
       <h2 class="tb-h">รายงานที่บันทึกแล้ว</h2>
       <span class="hint num" id="d-count" style="margin-left:auto"></span>
@@ -508,7 +548,18 @@ const mockDB = {
       tests: { marquis: 'สีส้ม-สีน้ำตาล', simon: 'สีน้ำเงิน', mandelin: '', otherName: '', otherResult: '' } }, { desc: 'วัตถุเม็ดกลมแบนสีเขียว ด้านหนึ่งปรากฏอักษร A อีกด้าน Y1', qty: 118, unit: 'เม็ด' }]
   },
   files: {},
-  daily: [{ date: '2026-12-14', k: [2, 1, 0, 0, 0, 1], p: [1, 0, 0, 0, 0, 0], m: [0, 0, 0, 0, 0, 0], cases: { k: 3, p: 1, m: 0 } }, { date: '2026-12-15', k: [1, 0, 0, 1, 0, 0], p: [1, 1, 0, 0, 0, 0], m: [1, 0, 0, 0, 0, 0], cases: { k: 2, p: 1, m: 1 } }]
+  daily: (() => {   // ข้อมูลตัวอย่างย้อนหลัง ~6 เดือน (โหมดตัวอย่างเท่านั้น)
+    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, out = [];
+    for (let i = 1; i <= 190; i++) {
+      if (rnd() < .15) continue;
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const r = n => [.7, .35, .08, .1, .03, .2].map(q => rnd() < q ? 1 + Math.floor(rnd() * n) : 0);
+      const o = { date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, k: r(3), p: r(2), m: r(1).map(v => rnd() < .4 ? v : 0), cases: {} };
+      ['k', 'p', 'm'].forEach(c => { const a = o[c], mx = Math.max(0, ...a); o.cases[c] = mx + Math.floor((a.reduce((x, v) => x + v, 0) - mx) / 2); });
+      out.push(o);
+    }
+    return out;
+  })()
 };
 async function mockApi(req) {
   await new Promise(r => setTimeout(r, 200));
@@ -1129,7 +1180,7 @@ function dailyRows() {
 }
 async function loadDaily() {
   $('#d-rows').innerHTML = '<tr><td colspan="6" class="empty">กำลังโหลด…</td></tr>';
-  try { daily = await api('bd_daily'); dailyRows(); dailyPick(); }
+  try { daily = await api('bd_daily'); dailyRows(); dailyPick(); dashRender(); }
   catch (e) { if (e instanceof AuthErr) return lockOut(e.message); $('#d-rows').innerHTML = `<tr><td colspan="6" class="empty">โหลดไม่สำเร็จ: ${esc(e.message)}</td></tr>`; }
 }
 function dailyOpen() { if (!$('#d-date').value) { $('#d-date').value = isoOf(new Date()); syncDate(); } loadDaily(); }
@@ -1169,6 +1220,56 @@ $('#d-rows').onclick = async e => {
   try { await api('bd_daily_del', { date: iso }); toast('ลบรายงานวันที่ ' + thDate(iso) + ' แล้ว'); await loadDaily(); }
   catch (err) { if (err instanceof AuthErr) return lockOut(err.message); toast('ลบไม่สำเร็จ: ' + err.message); dailyRows(); }
 };
+
+/* ---------------- สถิติของเดือน: เดือนที่เลือก + เทียบเดือนก่อน ---------------- */
+let dsMonth = '';
+const D_CLR = { k: 'var(--sky)', p: 'var(--navy)', m: 'var(--orange)' };
+const nf = n => Number(n || 0).toLocaleString('th-TH');
+const thMon = m => `${TH_MF[+m.slice(5, 7) - 1]} ${+m.slice(0, 4) + 543}`;
+const prevMon = m => { const d = new Date(+m.slice(0, 4), +m.slice(5, 7) - 2, 1); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; };
+function dDelta(a, b) {
+  const d = a - b, cls = d > 0 ? 'up' : d < 0 ? 'down' : 'same';
+  return { cls, t: d === 0 ? 'เท่าเดิม' : `${d > 0 ? '↑ ' : '↓ '}${nf(Math.abs(d))}${b ? ` (${d > 0 ? '+' : ''}${Math.round(d / b * 100)}%)` : ''}` };
+}
+function pairBars(el, rows, la, lb) {
+  const max = Math.max(1, ...rows.flatMap(r => [r.a, r.b]));
+  el.innerHTML = '<div class="pairs">' + rows.map(r => { const dl = dDelta(r.a, r.b); return `<div class="pair" title="${esc(r.k)} · ${la} ${r.a} · ${lb} ${r.b}"><span>${esc(r.k)}</span><div class="bs"><div class="b a" style="width:${(r.a / max * 100).toFixed(1)}%"></div><div class="b p" style="width:${(r.b / max * 100).toFixed(1)}%"></div></div><span class="n"><b>${nf(r.a)}</b> <span style="color:var(--graphite)">/ ${nf(r.b)}</span><small class="${dl.cls}">${dl.t}</small></span></div>`; }).join('') + '</div>';
+}
+function stackCols(el, cols, axis) {
+  const max = Math.max(1, ...cols.map(c => c.v.k + c.v.p + c.v.m));
+  el.innerHTML = `<div class="stk">${cols.map(c => `<div title="${esc(c.tip)}">${D_KEYS.map(k => c.v[k] ? `<span style="height:${(c.v[k] / max * 100).toFixed(2)}%;background:${D_CLR[k]}"></span>` : '').join('')}</div>`).join('')}</div><div class="stk-x">${axis.map(a => `<span>${esc(a)}</span>`).join('')}</div>`;
+}
+function dashRender() {
+  const now = new Date(), thisM = isoOf(now).slice(0, 7);
+  const months = Array.from(new Set(daily.map(x => String(x.date).slice(0, 7)).concat(thisM))).filter(m => /^\d{4}-\d{2}$/.test(m)).sort().reverse();
+  const sel = $('#dsMonth'), opts = months.map(m => `<option value="${m}">${thMon(m)}</option>`).join('');
+  if (sel.innerHTML !== opts) sel.innerHTML = opts;
+  if (!months.includes(dsMonth)) dsMonth = daily.length ? daily.map(x => x.date).sort().pop().slice(0, 7) : thisM;
+  sel.value = dsMonth;
+  const M = dsMonth, P = prevMon(M), inM = m => daily.filter(x => String(x.date).slice(0, 7) === m);
+  // เดือนที่ยังไม่จบ: เทียบกับช่วงวันเดียวกันของเดือนก่อน
+  const cut = M === thisM ? now.getDate() : 31;
+  const cur = inM(M), prev = inM(P).filter(x => +String(x.date).slice(8, 10) <= cut);
+  const pLbl = cut < 31 ? `1–${cut} ${TH_M[+P.slice(5, 7) - 1]}` : thMon(P);
+  const tot = (rows, k) => rows.reduce((s, x) => s + dCase(x, k), 0), tAll = rows => D_KEYS.reduce((s, k) => s + tot(rows, k), 0);
+  $('#dsSub').textContent = `${thMon(M)} · บันทึกแล้ว ${cur.length} วัน · เทียบกับ ${pLbl} (${prev.length} วัน)${cut < 31 ? ' เพราะเดือนนี้ยังไม่จบ' : ''}`;
+  $('#dsKpis').innerHTML = [['คดีทั้งหมด', tAll(cur), tAll(prev)], ['ค.', tot(cur, 'k'), tot(prev, 'k')], ['ป.', tot(cur, 'p'), tot(prev, 'p')], ['ม.', tot(cur, 'm'), tot(prev, 'm')]]
+    .map(([l, a, b]) => { const d = dDelta(a, b); return `<div><div class="l">${l}</div><div class="v">${nf(a)}</div><div class="d ${d.cls}">${d.t} จาก ${esc(pLbl)}</div></div>`; }).join('');
+  const y = +M.slice(0, 4), mo = +M.slice(5, 7), nd = new Date(y, mo, 0).getDate(), byD = new Map(cur.map(x => [x.date, x]));
+  const days = Array.from({ length: nd }, (_, i) => { const iso = `${M}-${p2(i + 1)}`, x = byD.get(iso), v = { k: x ? dCase(x, 'k') : 0, p: x ? dCase(x, 'p') : 0, m: x ? dCase(x, 'm') : 0 };
+    return { tip: `${thDate(iso)} · ${x ? `ค. ${v.k} · ป. ${v.p} · ม. ${v.m} · รวม ${v.k + v.p + v.m}` : 'ยังไม่บันทึก'}`, v }; });
+  $('#dsDayT').textContent = 'จำนวนคดีรายวัน · ' + thMon(M);
+  stackCols($('#dsDays'), days, days.map((_, i) => (i + 1) % 5 === 0 || i === 0 ? String(i + 1) : ''));
+  const la = TH_M[mo - 1], lb = TH_M[+P.slice(5, 7) - 1];
+  const leg = `<span><i style="background:var(--orange)"></i>${la}</span><span><i style="background:#C9C9C9"></i>${lb}</span>`;
+  $('#dsLeg1').innerHTML = leg; $('#dsLeg2').innerHTML = leg;
+  pairBars($('#dsCls'), [['ค.', 'k'], ['ป.', 'p'], ['ม.', 'm']].map(([l, k]) => ({ k: l, a: tot(cur, k), b: tot(prev, k) })).concat([{ k: 'รวม', a: tAll(cur), b: tAll(prev) }]), la, lb);
+  const tType = (rows, i) => rows.reduce((s, x) => s + D_KEYS.reduce((t, k) => t + (Number((x[k] || [])[i]) || 0), 0), 0);
+  pairBars($('#dsType'), D_TYPES.map((n, i) => ({ k: n, a: tType(cur, i), b: tType(prev, i) })), la, lb);
+  const ms = []; let m = M; for (let i = 0; i < 6; i++) { ms.unshift(m); m = prevMon(m); }
+  stackCols($('#dsTrend'), ms.map(mm => { const r = inM(mm), v = { k: tot(r, 'k'), p: tot(r, 'p'), m: tot(r, 'm') }; return { tip: `${thMon(mm)} · ค. ${v.k} · ป. ${v.p} · ม. ${v.m} · รวม ${v.k + v.p + v.m}`, v }; }), ms.map(mm => TH_M[+mm.slice(5, 7) - 1]));
+}
+$('#dsMonth').onchange = e => { dsMonth = e.target.value; dashRender(); };
 
 /* ---------------- nav ---------------- */
 function show(v) {
