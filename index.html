@@ -136,6 +136,26 @@ a.navbtn:hover{color:#fff}
 .schips span{background:var(--ink);color:#fff;padding:3px 10px;font-size:13px;font-weight:600}
 .schips b{color:var(--orange);margin-left:4px}
 .ulist{display:flex;flex-direction:column}
+.dsub{margin:-8px 0 16px;color:var(--graphite);font-size:14px}
+.dnote{margin:-8px 0 14px;font-size:13px;color:var(--graphite)}
+.legend i.sw{width:12px;height:12px}
+.stk{display:flex;align-items:flex-end;gap:4px;height:200px;border-bottom:1px solid var(--line)}
+.stk>div{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:0}
+.stk>div:hover{outline:2px solid var(--ink);outline-offset:1px}
+.stk span{display:block;min-height:0}
+.stk.empty-days>div{background:none}
+.stk-x{display:flex;gap:4px;margin-top:6px;font-size:11px;color:var(--graphite)}
+.stk-x span{flex:1;text-align:center;min-width:0}
+.pairs{display:flex;flex-direction:column;gap:16px}
+.pair{display:grid;grid-template-columns:minmax(70px,110px) minmax(0,1fr) auto;gap:6px 12px;align-items:center;font-size:14px}
+.pair .bs{display:flex;flex-direction:column;gap:4px}
+.pair .b{height:12px}
+.pair .b.a{background:var(--orange)}
+.pair .b.p{background:#C9C9C9}
+.pair .n{text-align:right;white-space:nowrap}
+.pair .n b{font-size:16px}
+.pair .n small{display:block;font-size:12px}
+.up{color:#B42318}.down{color:#067647}.same{color:var(--graphite)}
 table.t.dsum{min-width:0;width:100%}.dsum th,.dsum td{padding:10px 14px}.dsum tfoot th{background:var(--ink);color:#fff;font-weight:800;padding:12px 14px}.dsum tfoot th:last-child{background:var(--orange);color:#111}
 .ulist div{display:grid;grid-template-columns:1fr auto 90px;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
 .ulist div:last-child{border-bottom:0}
@@ -238,6 +258,7 @@ dl.kv dd{margin:0}
     <button class="navbtn" data-view="vys">วยส. · คดีและของกลาง</button>
     <button class="navbtn" data-view="inv">Investigation stat</button>
     <button class="navbtn" data-view="drug">ยาเสพติดรายใหญ่</button>
+    <button class="navbtn" data-view="daily">รายงานคดียาเสพติดประจำวัน</button>
     <p class="navlbl">บันทึกข้อมูล</p>
     <a class="navbtn" href="entry.html" data-entry>+ บันทึกคดียาเสพติดรายใหญ่</a>
     <a class="navbtn" href="entry.html#daily" data-entry>+ บันทึกรายงานคดียาเสพติดประจำวัน</a>
@@ -366,6 +387,32 @@ dl.kv dd{margin:0}
         <div class="tbar"><h2 id="drugTblTitle">รายการคดี</h2>
           <input class="inp" id="drugSearch" type="search" placeholder="ค้นหา รหัสคดี / สภ. / ตำบล / ของกลาง" aria-label="ค้นหาคดียาเสพติด" style="min-width:260px"></div>
         <div class="tbox"><table class="t click" id="drugTbl"></table></div>
+      </div>
+    </section>
+    <!-- ===== DAILY (รายงานคดียาเสพติดประจำวัน) ===== -->
+    <section id="v-daily" class="view hidden">
+      <header class="top">
+        <div><p class="eb">Source · แท็บ รายงานประจำวัน</p><h1>สถิติคดียาเสพติดประจำวัน</h1></div>
+        <div class="ctrls">
+          <select class="sel" id="dMonth" aria-label="เลือกเดือน"></select>
+          <a class="btn primary" href="entry.html#daily" data-entry style="display:inline-flex;align-items:center;text-decoration:none">+ บันทึกรายงานประจำวัน</a>
+        </div>
+      </header>
+      <p class="th dsub" id="dSub"></p>
+      <div class="kpis" id="dKpis"></div>
+      <div class="card wide">
+        <div class="hd"><h2 id="dDayTitle">จำนวนคดีรายวัน</h2>
+          <div class="legend"><span><i class="sw" style="background:var(--sky)"></i>ค.</span><span><i class="sw" style="background:var(--navy)"></i>ป.</span><span><i class="sw" style="background:var(--orange)"></i>ม.</span></div></div>
+        <div id="dDays"></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><div class="hd"><h2>เทียบเดือนก่อนหน้า · ค./ป./ม.</h2><div class="legend" id="dLeg1"></div></div><div id="dCmpCls"></div></div>
+        <div class="card"><div class="hd"><h2>เทียบเดือนก่อนหน้า · ชนิดยา</h2><div class="legend" id="dLeg2"></div></div><p class="th dnote">จำนวนคดีที่พบยาชนิดนั้น (1 คดีพบได้หลายชนิด)</p><div id="dCmpType"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><div class="hd"><h2>แนวโน้ม 6 เดือน</h2>
+          <div class="legend"><span><i class="sw" style="background:var(--sky)"></i>ค.</span><span><i class="sw" style="background:var(--navy)"></i>ป.</span><span><i class="sw" style="background:var(--orange)"></i>ม.</span></div></div><div id="dTrend"></div></div>
+        <div class="card"><h2 id="dMxTitle">ชนิดยา × ค./ป./ม.</h2><div id="dMx"></div></div>
       </div>
     </section>
   </main>
@@ -539,7 +586,7 @@ function demoData() {
     }
   }
   const dd = [];
-  for (let i = 1; i <= 40; i++) { const d = new Date(now); d.setDate(now.getDate() - i); const r = n => Array.from({ length: 6 }, (_, j) => rnd() < [.7, .35, .08, .1, .03, .2][j] ? 1 + Math.floor(rnd() * n) : 0); const o = { date: ymd(d), k: r(3), p: r(2), m: r(1).map(v => rnd() < .4 ? v : 0) }; o.cases = {}; ['k', 'p', 'm'].forEach(c => { const a = o[c]; o.cases[c] = Math.max(0, ...a) + Math.floor((a.reduce((s, v) => s + v, 0) - Math.max(0, ...a)) / 2); }); dd.push(o); }
+  for (let i = 0; i <= 200; i++) { const d = new Date(now); d.setDate(now.getDate() - i); if (rnd() < .12) continue; const r = n => Array.from({ length: 6 }, (_, j) => rnd() < [.7, .35, .08, .1, .03, .2][j] ? 1 + Math.floor(rnd() * n) : 0); const o = { date: ymd(d), k: r(3), p: r(2), m: r(1).map(v => rnd() < .4 ? v : 0) }; o.cases = {}; ['k', 'p', 'm'].forEach(c => { const a = o[c]; o.cases[c] = Math.max(0, ...a) + Math.floor((a.reduce((s, v) => s + v, 0) - Math.max(0, ...a)) / 2); }); dd.push(o); }
   return { ok: true, at: `${ymd(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`, vys, inv, hits, drugs: { cases: dc, items: di, daily: dd } };
 }
 
@@ -778,6 +825,66 @@ function renderDaily(month) {
     + `</tbody><tfoot><tr><th>จำนวนคดี</th>${D_CLS.map(([k]) => `<th class="r num">${fmt(tk(k))}</th>`).join('')}<th class="r num">${fmt(tt)}</th></tr></tfoot></table></div>`;
 }
 
+/* ===================== DAILY DASHBOARD (เดือนที่เลือก + เทียบเดือนก่อน) ===================== */
+const D_CLR = { k: 'var(--sky)', p: 'var(--navy)', m: 'var(--orange)' };
+const dCases = (x, k) => Number(x.cases && x.cases[k]) || 0;
+const prevMonth = m => { const d = new Date(+m.slice(0, 4), +m.slice(5, 7) - 2, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+function delta(a, b) {   // a = เดือนนี้, b = เดือนก่อน
+  const d = a - b, cls = d > 0 ? 'up' : d < 0 ? 'down' : 'same';
+  const pc = b ? ` (${d > 0 ? '+' : ''}${Math.round(d / b * 100)}%)` : '';
+  return { cls, t: d === 0 ? 'เท่าเดิม' : `${d > 0 ? '↑ ' : '↓ '}${fmt(Math.abs(d))}${pc}` };
+}
+function pairBars(el, rows, la, lb) {
+  const max = Math.max(1, ...rows.flatMap(r => [r.a, r.b]));
+  el.innerHTML = '<div class="pairs">' + rows.map(r => { const dl = delta(r.a, r.b); return `<div class="pair" data-tip="${esc(r.k)} · ${la} ${fmt(r.a)} · ${lb} ${fmt(r.b)}"><span class="th">${esc(r.k)}</span><div class="bs"><div class="b a" style="width:${(r.a / max * 100).toFixed(1)}%"></div><div class="b p" style="width:${(r.b / max * 100).toFixed(1)}%"></div></div><span class="n num"><b>${fmt(r.a)}</b> <span style="color:var(--graphite)">/ ${fmt(r.b)}</span><small class="${dl.cls}">${dl.t}</small></span></div>`; }).join('') + '</div>';
+}
+function stackCols(el, cols, axis) {   // cols: [{tip, v:{k,p,m}}]
+  const max = Math.max(1, ...cols.map(c => c.v.k + c.v.p + c.v.m));
+  el.innerHTML = `<div class="stk">${cols.map(c => `<div data-tip="${esc(c.tip)}">${['k', 'p', 'm'].map(k => c.v[k] ? `<span style="height:${(c.v[k] / max * 100).toFixed(2)}%;background:${D_CLR[k]}"></span>` : '').join('')}</div>`).join('')}</div><div class="stk-x num">${axis.map(a => `<span>${esc(a)}</span>`).join('')}</div>`;
+}
+function renderDailyDash() {
+  const all = (DATA.drugs && DATA.drugs.daily) || [];
+  const now = new Date(), thisM = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+  const months = Array.from(new Set(all.map(x => String(x.date).slice(0, 7)).concat(thisM))).filter(m => /^\d{4}-\d{2}$/.test(m)).sort().reverse();
+  const sel = $('#dMonth'), opts = months.map(m => `<option value="${m}">${thMonth(m)}</option>`).join('');
+  if (sel.innerHTML !== opts) sel.innerHTML = opts;
+  if (!months.includes(S.dMonth)) S.dMonth = all.length ? all.map(x => x.date).sort().pop().slice(0, 7) : thisM;
+  sel.value = S.dMonth;
+  const M = S.dMonth, P = prevMonth(M);
+  const inM = m => all.filter(x => String(x.date).slice(0, 7) === m);
+  // เดือนที่ยังไม่จบ: เทียบกับช่วงวันเดียวกันของเดือนก่อน (เช่น 1–16 ธ.ค. กับ 1–16 พ.ย.)
+  const cut = M === thisM ? now.getDate() : 31;
+  const cur = inM(M), prev = inM(P).filter(x => +String(x.date).slice(8, 10) <= cut);
+  const pLbl = cut < 31 ? `1–${cut} ${TH_M[+P.slice(5, 7) - 1]}` : thMonth(P);
+  const tot = (rows, k) => rows.reduce((s, x) => s + dCases(x, k), 0);
+  const tAll = rows => ['k', 'p', 'm'].reduce((s, k) => s + tot(rows, k), 0);
+  $('#dSub').textContent = `${thMonth(M)} · บันทึกแล้ว ${fmt(cur.length)} วัน · เทียบกับ ${pLbl} (${fmt(prev.length)} วัน)${cut < 31 ? ' เพราะเดือนนี้ยังไม่จบ' : ''}`;
+  const kp = (l, a, b) => { const d = delta(a, b); return { l, v: fmt(a), d: `${d.t} จาก ${pLbl}`, c: d.cls === 'up' ? '#B42318' : d.cls === 'down' ? '#067647' : '' }; };
+  kpis($('#dKpis'), [kp('คดีทั้งหมด', tAll(cur), tAll(prev)), kp('ค.', tot(cur, 'k'), tot(prev, 'k')), kp('ป.', tot(cur, 'p'), tot(prev, 'p')), kp('ม.', tot(cur, 'm'), tot(prev, 'm'))]);
+  // รายวัน
+  const y = +M.slice(0, 4), mo = +M.slice(5, 7), nd = new Date(y, mo, 0).getDate(), byD = new Map(cur.map(x => [x.date, x]));
+  const days = Array.from({ length: nd }, (_, i) => { const iso = `${M}-${pad(i + 1)}`, x = byD.get(iso); const v = { k: x ? dCases(x, 'k') : 0, p: x ? dCases(x, 'p') : 0, m: x ? dCases(x, 'm') : 0 };
+    return { tip: `${thDate(iso)} · ${x ? `ค. ${v.k} · ป. ${v.p} · ม. ${v.m} · รวม ${v.k + v.p + v.m}` : 'ยังไม่บันทึก'}`, v }; });
+  $('#dDayTitle').textContent = 'จำนวนคดีรายวัน · ' + thMonth(M);
+  stackCols($('#dDays'), days, days.map((_, i) => (i + 1) % 5 === 0 || i === 0 ? String(i + 1) : ''));
+  // เทียบเดือนก่อน
+  const la = TH_M[mo - 1], lb = TH_M[+P.slice(5, 7) - 1];
+  const leg = `<span><i class="sw" style="background:var(--orange)"></i>${la}</span><span><i class="sw" style="background:#C9C9C9"></i>${lb}</span>`;
+  $('#dLeg1').innerHTML = leg; $('#dLeg2').innerHTML = leg;
+  pairBars($('#dCmpCls'), [['ค.', 'k'], ['ป.', 'p'], ['ม.', 'm']].map(([l, k]) => ({ k: l, a: tot(cur, k), b: tot(prev, k) })).concat([{ k: 'รวม', a: tAll(cur), b: tAll(prev) }]), la, lb);
+  const tType = (rows, i) => rows.reduce((s, x) => s + ['k', 'p', 'm'].reduce((t, k) => t + (Number((x[k] || [])[i]) || 0), 0), 0);
+  pairBars($('#dCmpType'), D_TYPES.map((n, i) => ({ k: n, a: tType(cur, i), b: tType(prev, i) })), la, lb);
+  // แนวโน้ม 6 เดือน (จบที่เดือนที่เลือก)
+  const ms = []; let m = M; for (let i = 0; i < 6; i++) { ms.unshift(m); m = prevMonth(m); }
+  stackCols($('#dTrend'), ms.map(mm => { const r = inM(mm), v = { k: tot(r, 'k'), p: tot(r, 'p'), m: tot(r, 'm') }; return { tip: `${thMonth(mm)} · ค. ${v.k} · ป. ${v.p} · ม. ${v.m} · รวม ${v.k + v.p + v.m}`, v }; }), ms.map(mm => TH_M[+mm.slice(5, 7) - 1]));
+  // ตารางชนิดยา × ค./ป./ม. ของเดือนที่เลือก
+  $('#dMxTitle').textContent = 'ชนิดยา × ค./ป./ม. · ' + thMonth(M);
+  const cell = (k, i) => cur.reduce((s, x) => s + (Number((x[k] || [])[i]) || 0), 0);
+  $('#dMx').innerHTML = `<div class="tbox"><table class="t dsum"><thead><tr><th>ชนิดยา</th><th class="r">ค.</th><th class="r">ป.</th><th class="r">ม.</th><th class="r">รวม</th></tr></thead><tbody>`
+    + D_TYPES.map((n, i) => `<tr><td>${n}</td>${['k', 'p', 'm'].map(k => `<td class="r num">${fmt(cell(k, i))}</td>`).join('')}<td class="r num"><b>${fmt(tType(cur, i))}</b></td></tr>`).join('')
+    + `</tbody><tfoot><tr><th>จำนวนคดี</th>${['k', 'p', 'm'].map(k => `<th class="r num">${fmt(tot(cur, k))}</th>`).join('')}<th class="r num">${fmt(tAll(cur))}</th></tr></tfoot></table></div>`;
+}
+
 /* ---------- รายละเอียดคดี + รูป ---------- */
 const imgCache = {};
 async function bdApi(action, extra) {
@@ -833,7 +940,7 @@ function render() {
   $('#syncAt').textContent ='ซิงก์ล่าสุด ' + thDate(DATA.at) + ' ' + String(DATA.at || '').slice(11, 16);
   $$('.navbtn').forEach(b => b.classList.toggle('on', b.dataset.view === S.view));
   $$('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'v-' + S.view));
-  ({ web: renderWeb, vys: renderVys, inv: renderInv, drug: renderDrug })[S.view]();
+  ({ web: renderWeb, vys: renderVys, inv: renderInv, drug: renderDrug, daily: renderDailyDash })[S.view]();
 }
 function setView(v) { S.view = v; if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); render(); window.scrollTo(0, 0); }
 
@@ -848,6 +955,7 @@ function bind() {
   $('#invMode').onchange = e => { S.invMode = e.target.value; render(); };
   $('#invChips').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; S.invSt = b.dataset.st; render(); };
   $('#drugMonth').onchange = e => { S.drugMonth = e.target.value; render(); };
+  $('#dMonth').onchange = e => { S.dMonth = e.target.value; render(); };
   $('#drugSt').onchange = e => { S.drugSt = e.target.value; render(); };
   $('#drugSearch').oninput = e => { S.drugQ = e.target.value; render(); };
   $('#drugTbl').onclick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDrugCase(tr.dataset.id); };
@@ -857,7 +965,7 @@ function bind() {
   // ส่งรหัสต่อให้หน้าบันทึก (แท็บเดียวกัน)
   document.addEventListener('click', e => { if (e.target.closest('[data-entry]') && PASS && !DEMO) sessionStorage.setItem('clms_pass', PASS); });
   $('#refresh').onclick = refresh;
-  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (DATA && ['web', 'vys', 'inv', 'drug'].includes(h) && h !== S.view) setView(h); });
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (DATA && ['web', 'vys', 'inv', 'drug', 'daily'].includes(h) && h !== S.view) setView(h); });
   $('#logout').onclick = () => { sessionStorage.removeItem('clms_pass'); DATA = null; showLogin(); };
 }
 
@@ -873,7 +981,7 @@ function showLogin() { $('#app').classList.add('hidden'); $('#login').classList.
 function showApp() {
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
   $('#demoNote').classList.toggle('hidden', !DEMO);
-  const h = location.hash.slice(1); S.view = ['web', 'vys', 'inv', 'drug'].includes(h) ? h : 'web'; render();
+  const h = location.hash.slice(1); S.view = ['web', 'vys', 'inv', 'drug', 'daily'].includes(h) ? h : 'web'; render();
 }
 
 $('#loginForm').onsubmit = async e => {
