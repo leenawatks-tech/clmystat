@@ -157,7 +157,8 @@ select:focus{padding-right:39px}
 .dmx tbody th{font-weight:700}
 .dmx input{width:100%;height:52px;font-size:24px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;padding:0 4px}
 .dmx .tt{background:var(--mist);font-weight:800;font-size:20px}
-.dmx tfoot th,.dmx tfoot td{background:var(--ink);color:#fff;font-weight:800;font-size:22px;border:0;padding:12px 8px}
+.dmx tfoot th,.dmx tfoot td{background:var(--ink);color:#fff;font-weight:800;font-size:18px;border:0;padding:10px 8px}
+.dmx tfoot input{border-color:#fff;background:#fff;color:var(--ink)}
 .dmx tfoot .tt{background:var(--orange);color:#111}
 .d-break{display:block;font-size:13px;color:var(--graphite);font-weight:500}
 .msg-inline{font-size:15px;color:var(--graphite)}
@@ -423,11 +424,11 @@ dl.kv dd{margin:0}
             </button>
           </div>
         </div>
-        <p class="hint" style="margin:0">กรอกจำนวนคดีแยกตามชนิดยา ช่องที่ว่างนับเป็น 0</p>
+        <p class="hint" style="margin:0">แต่ละช่องคือจำนวนคดีที่พบยาชนิดนั้น แถวล่างสุด "จำนวนคดี" กรอกจำนวนคดีจริงของ ค./ป./ม. เอง (1 คดีพบได้หลายชนิด) ช่องที่ว่างนับเป็น 0</p>
         <table class="dmx" aria-label="จำนวนคดีแยกตามชนิดยาและ ค./ป./ม.">
           <thead><tr><th>ชนิดยา</th><th>ค.</th><th>ป.</th><th>ม.</th><th class="tt">รวม</th></tr></thead>
           <tbody id="d-mx"></tbody>
-          <tfoot><tr><th>รวม</th><td class="num" id="d-sk">0</td><td class="num" id="d-sp">0</td><td class="num" id="d-sm">0</td><td class="num tt" id="d-total">0</td></tr></tfoot>
+          <tfoot><tr><th>จำนวนคดี</th><td><input type="number" id="d-ck" inputmode="numeric" min="0" max="9999" step="1" placeholder="0" aria-label="จำนวนคดี ค."></td><td><input type="number" id="d-cp" inputmode="numeric" min="0" max="9999" step="1" placeholder="0" aria-label="จำนวนคดี ป."></td><td><input type="number" id="d-cm" inputmode="numeric" min="0" max="9999" step="1" placeholder="0" aria-label="จำนวนคดี ม."></td><td class="num tt" id="d-total">0</td></tr></tfoot>
         </table>
       </div>
       <div class="sec-nav">
@@ -507,7 +508,7 @@ const mockDB = {
       tests: { marquis: 'สีส้ม-สีน้ำตาล', simon: 'สีน้ำเงิน', mandelin: '', otherName: '', otherResult: '' } }, { desc: 'วัตถุเม็ดกลมแบนสีเขียว ด้านหนึ่งปรากฏอักษร A อีกด้าน Y1', qty: 118, unit: 'เม็ด' }]
   },
   files: {},
-  daily: [{ date: '2026-12-14', k: [2, 1, 0, 0, 0], p: [1, 0, 0, 0, 0], m: [0, 0, 0, 0, 0] }, { date: '2026-12-15', k: [1, 0, 0, 1, 0], p: [1, 1, 0, 0, 0], m: [1, 0, 0, 0, 0] }]
+  daily: [{ date: '2026-12-14', k: [2, 1, 0, 0, 0, 1], p: [1, 0, 0, 0, 0, 0], m: [0, 0, 0, 0, 0, 0], cases: { k: 3, p: 1, m: 0 } }, { date: '2026-12-15', k: [1, 0, 0, 1, 0, 0], p: [1, 1, 0, 0, 0, 0], m: [1, 0, 0, 0, 0, 0], cases: { k: 2, p: 1, m: 1 } }]
 };
 async function mockApi(req) {
   await new Promise(r => setTimeout(r, 200));
@@ -526,7 +527,7 @@ async function mockApi(req) {
     }
     case 'bd_daily': return d.daily.map(x => JSON.parse(JSON.stringify(x))).sort((a, b) => a.date < b.date ? 1 : -1);
     case 'bd_daily_save': {
-      const i = d.daily.findIndex(x => x.date === req.date), row = { date: req.date, ...JSON.parse(JSON.stringify(req.counts)) };
+      const i = d.daily.findIndex(x => x.date === req.date), row = { date: req.date, ...JSON.parse(JSON.stringify(req.counts)), cases: { ...req.cases } };
       if (i >= 0) d.daily[i] = row; else d.daily.push(row); return { date: req.date, updated: i >= 0 };
     }
     case 'bd_daily_del': d.daily = d.daily.filter(x => x.date !== req.date); return { date: req.date };
@@ -1098,7 +1099,7 @@ function startEdit(data) {
 
 /* ---------------- รายงานประจำวัน (ยอดรวมคดี ค./ป./ม. ต่อวัน) ---------------- */
 let daily = [], dDel = '';
-const D_KEYS = ['k', 'p', 'm'], D_TYPES = ['ยาบ้า', 'ไอซ์', 'เฮโรอีน', 'คีตามีน', 'โคเคน'];
+const D_KEYS = ['k', 'p', 'm'], D_TYPES = ['ยาบ้า', 'ไอซ์', 'เฮโรอีน', 'คีตามีน', 'โคเคน', 'บุหรี่ไฟฟ้า'];
 const sum = a => (a || []).reduce((s, x) => s + (Number(x) || 0), 0);
 $('#d-mx').innerHTML = D_TYPES.map((n, i) => `<tr><th scope="row">${n}</th>${D_KEYS.map(k => `<td><input type="number" id="d-${k}${i}" data-k="${k}" data-i="${i}" inputmode="numeric" min="0" max="9999" step="1" placeholder="0" aria-label="${n} ${({ k: 'ค.', p: 'ป.', m: 'ม.' })[k]}"></td>`).join('')}<td class="num tt" id="d-r${i}">0</td></tr>`).join('');
 const dInp = (k, i) => $(`#d-${k}${i}`);
@@ -1106,22 +1107,23 @@ const dVal = (k, i) => parseInt(dInp(k, i).value, 10) || 0;
 function dMsg(t, err) { const m = $('#d-msg'); m.textContent = t || ''; m.classList.toggle('err', !!err); }
 function dTotal() {
   D_TYPES.forEach((_, i) => { $('#d-r' + i).textContent = D_KEYS.reduce((s, k) => s + dVal(k, i), 0); });
-  D_KEYS.forEach(k => { $('#d-s' + k).textContent = D_TYPES.reduce((s, _, i) => s + dVal(k, i), 0); });
-  $('#d-total').textContent = D_KEYS.reduce((s, k) => s + D_TYPES.reduce((t, _, i) => t + dVal(k, i), 0), 0).toLocaleString('th-TH');
+  $('#d-total').textContent = D_KEYS.reduce((s, k) => s + (parseInt($('#d-c' + k).value, 10) || 0), 0).toLocaleString('th-TH');   // รวมจากจำนวนคดีที่กรอก
 }
 function dailyPick() {   // เลือกวันที่ → ถ้ามีรายงานวันนั้นแล้ว ดึงยอดเดิมมาให้แก้
   const iso = $('#d-date').value, hit = daily.find(x => x.date === iso);
   D_KEYS.forEach(k => D_TYPES.forEach((_, i) => { const el = dInp(k, i), v = hit ? (hit[k] || [])[i] : 0; el.value = v ? v : ''; el.classList.remove('invalid'); }));
+  D_KEYS.forEach(k => { const el = $('#d-c' + k), v = hit && hit.cases ? hit.cases[k] : 0; el.value = v ? v : ''; el.classList.remove('invalid'); });
   $('#dl-state').textContent = hit ? 'มีรายงานวันนี้แล้ว · บันทึกจะแทนที่ยอดเดิม' : (iso ? 'รายงานใหม่' : '');
   $('#d-save').textContent = hit ? 'บันทึกการแก้ไข' : 'บันทึกรายงานประจำวัน';
   dTotal(); dMsg('');
 }
 // รายละเอียดชนิดยาในแต่ละช่อง เช่น "ยาบ้า 2 · ไอซ์ 1"
+const dCase = (x, k) => Number(x.cases && x.cases[k]) || 0;
 const dBreak = a => D_TYPES.map((n, i) => (a || [])[i] ? `${n} ${a[i]}` : '').filter(Boolean).join(' · ');
 function dailyRows() {
   $('#d-count').textContent = daily.length ? daily.length + ' วัน' : '';
   $('#d-rows').innerHTML = daily.length ? daily.map(x => `<tr>
-    <td>${esc(thDate(x.date))}</td>${D_KEYS.map(k => `<td class="r num"><b>${sum(x[k])}</b><span class="d-break">${esc(dBreak(x[k]))}</span></td>`).join('')}<td class="r num"><b>${D_KEYS.reduce((s, k) => s + sum(x[k]), 0)}</b></td>
+    <td>${esc(thDate(x.date))}</td>${D_KEYS.map(k => `<td class="r num"><b>${esc(dCase(x, k))}</b><span class="d-break">${esc(dBreak(x[k]))}</span></td>`).join('')}<td class="r num"><b>${D_KEYS.reduce((s, k) => s + dCase(x, k), 0)}</b></td>
     <td class="r"><span class="d-act"><button class="btn sm ghost" type="button" data-dedit="${esc(x.date)}">แก้ไข</button><button class="btn sm danger${dDel === x.date ? ' arm' : ''}" type="button" data-ddel="${esc(x.date)}">${dDel === x.date ? 'ยืนยันลบ' : 'ลบ'}</button></span></td></tr>`).join('')
     : '<tr><td colspan="6" class="empty">ยังไม่มีรายงานประจำวัน</td></tr>';
 }
@@ -1131,7 +1133,7 @@ async function loadDaily() {
   catch (e) { if (e instanceof AuthErr) return lockOut(e.message); $('#d-rows').innerHTML = `<tr><td colspan="6" class="empty">โหลดไม่สำเร็จ: ${esc(e.message)}</td></tr>`; }
 }
 function dailyOpen() { if (!$('#d-date').value) { $('#d-date').value = isoOf(new Date()); syncDate(); } loadDaily(); }
-$('#d-mx').addEventListener('input', e => { if (e.target.matches('input')) { e.target.classList.remove('invalid'); dTotal(); } });
+$('.dmx').addEventListener('input', e => { if (e.target.matches('input')) { e.target.classList.remove('invalid'); dTotal(); } });
 $('#d-save').onclick = async () => {
   const iso = $('#d-date').value, counts = {};
   let bad = null;
@@ -1143,10 +1145,15 @@ $('#d-save').onclick = async () => {
       return n;
     });
   });
+  const cases = {};
+  D_KEYS.forEach(k => {
+    const el = $('#d-c' + k), s = el.value.trim(), n = s === '' ? 0 : Number(s);
+    if (!Number.isInteger(n) || n < 0 || n > 9999) { el.classList.add('invalid'); bad = bad || el; } else cases[k] = n;
+  });
   if (bad) { dMsg('กรอกวันที่ และจำนวนคดีเป็นเลขจำนวนเต็ม 0 ขึ้นไป (ช่องว่าง = 0)', true); bad.focus(); return; }
   const btn = $('#d-save'); btn.disabled = true; dMsg('กำลังบันทึก…');
   try {
-    const r = await api('bd_daily_save', { date: iso, counts });
+    const r = await api('bd_daily_save', { date: iso, counts, cases });
     toast((r.updated ? 'แก้ไขรายงานวันที่ ' : 'บันทึกรายงานวันที่ ') + thDate(iso) + ' แล้ว');
     await loadDaily(); dMsg('บันทึกแล้ว');
   } catch (e) { if (e instanceof AuthErr) return lockOut(e.message); dMsg('บันทึกไม่สำเร็จ: ' + e.message, true); }
